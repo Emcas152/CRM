@@ -1,0 +1,148 @@
+<div class="patient-profile-container">
+  @if (isLoading()) {
+    <div class="loading">
+      <p>Cargando perfil...</p>
+    </div>
+  } @else if (patient()) {
+    <div class="profile-header">
+      <div class="profile-avatar">
+          <div class="avatar-circle">
+          {{ getInitial() }}
+        </div>
+      </div>
+      <div class="profile-info">
+        <h1>{{ patient()!.name || patient()!.email }}</h1>
+        <p class="email">{{ patient()!.email }}</p>
+      </div>
+      <div class="profile-actions">
+        @if (currentUser()?.role === 'patient' && currentUser()?.email === patient()!.email) {
+          @if (!editMode()) {
+            <button class="btn-secondary" (click)="enterEdit()">✏️ Editar</button>
+          } @else {
+            <button class="btn-secondary" (click)="cancelEdit()">✖ Cancelar</button>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <!-- Información Personal -->
+      <div class="info-card main-info">
+        <h2>📋 Información Personal</h2>
+        @if (!editMode()) {
+          <div class="info-row">
+            <span class="label">Nombre Completo:</span>
+            <span class="value">{{ patient()!.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Email:</span>
+            <span class="value">{{ patient()!.email }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Teléfono:</span>
+            <span class="value">{{ patient()!.phone || 'No especificado' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Fecha de Nacimiento:</span>
+            <span class="value">{{ formatDate(patient()!.birthday || null) }}</span>
+          </div>
+          @if (patient()!.birthday) {
+            <div class="info-row">
+              <span class="label">Edad:</span>
+              <span class="value">{{ calculateAge(patient()!.birthday || null) }} años</span>
+            </div>
+          }
+          <div class="info-row">
+            <span class="label">Dirección:</span>
+            <span class="value">{{ patient()!.address || 'No especificado' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">NIT:</span>
+            <span class="value">{{ patient()!.nit || 'No especificado' }}</span>
+          </div>
+        } @else {
+          <!-- Edit form -->
+          <form (submit)="$event.preventDefault(); saveEdit()">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nombre Completo</label>
+                <input type="text" [(ngModel)]="editForm.name" name="name" required>
+              </div>
+              <div class="form-group">
+                <label>Teléfono</label>
+                <input type="tel" [(ngModel)]="editForm.phone" name="phone">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Fecha de Nacimiento</label>
+                <input type="date" [(ngModel)]="editForm.birthday" name="birthday">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Dirección</label>
+              <input type="text" [(ngModel)]="editForm.address" name="address">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">💾 Guardar</button>
+              <button type="button" class="btn btn-secondary" (click)="cancelEdit()">✖ Cancelar</button>
+            </div>
+          </form>
+        }
+      </div>
+
+      <!-- Estadísticas Rápidas -->
+      <div class="stats-card">
+        <h2>📊 Resumen de Cuenta</h2>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-icon">🎁</div>
+            <div class="stat-value">{{ patient()!.loyalty_points || 0 }}</div>
+            <div class="stat-label">Puntos de Lealtad</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">📄</div>
+            <div class="stat-value">{{ patient()!.documents?.length || 0 }}</div>
+            <div class="stat-label">Documentos</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">📸</div>
+            <div class="stat-value">{{ patient()!.photos?.length || 0 }}</div>
+            <div class="stat-label">Fotos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accesos Rápidos -->
+    <div class="quick-actions-section">
+      <h2>⚡ Accesos Rápidos</h2>
+      <div class="actions-grid">
+        <a routerLink="/dashboard/my-loyalty" class="action-card">
+          <div class="action-icon">🎁</div>
+          <h3>Programa de Lealtad</h3>
+          <p>Ver mis puntos y recompensas</p>
+        </a>
+
+        <a routerLink="/dashboard/my-documents" class="action-card">
+          <div class="action-icon">📄</div>
+          <h3>Mis Documentos</h3>
+          <p>Revisar documentos médicos</p>
+        </a>
+
+        <a routerLink="/dashboard/request-appointment" class="action-card">
+          <div class="action-icon">📅</div>
+          <h3>Solicitar Cita</h3>
+          <p>Agendar nuevo tratamiento</p>
+        </a>
+      </div>
+    </div>
+
+  } @else {
+    <div class="no-profile">
+      <div class="empty-icon">❌</div>
+      <h2>No se encontró tu perfil</h2>
+      <p>No pudimos cargar tu información. Por favor, contacta al administrador.</p>
+    </div>
+  }
+</div>

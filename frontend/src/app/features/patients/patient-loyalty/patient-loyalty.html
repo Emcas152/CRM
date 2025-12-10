@@ -1,0 +1,142 @@
+<div class="loyalty-container">
+  @if (isLoading()) {
+    <div class="loading">
+      <p>Cargando información de lealtad...</p>
+    </div>
+  } @else if (patient()) {
+    <div class="loyalty-header">
+      <h1>🎁 Programa de Lealtad</h1>
+      <p>Acumula puntos en cada visita y obtén recompensas exclusivas</p>
+    </div>
+
+    <!-- Tarjeta de Puntos Principal -->
+    <div class="points-card-main">
+      <div class="points-left">
+        <div class="points-display">
+          <span class="points-label">Puntos Disponibles</span>
+          <span class="points-value">{{ patient()!.loyalty_points || 0 }}</span>
+          <span class="points-subtitle">puntos acumulados</span>
+        </div>
+        
+        <div class="points-actions">
+          <button class="btn-primary">
+            🎁 Canjear Puntos
+          </button>
+          <button class="btn-secondary">
+            📜 Ver Historial
+          </button>
+        </div>
+      </div>
+
+      <div class="qr-section">
+        <h3>Tu Código QR</h3>
+        <div class="qr-container">
+          <qrcode 
+            [qrdata]="patient()!.qr_code || ''" 
+            [width]="220" 
+            [errorCorrectionLevel]="'M'"
+            [cssClass]="'qr-code'"
+          ></qrcode>
+        </div>
+        <p class="qr-instructions">
+          📱 Muestra este código en cada visita
+        </p>
+      </div>
+    </div>
+
+    <!-- Información del Programa -->
+    <div class="program-info">
+      <h2>💰 ¿Cómo funciona?</h2>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-icon">💳</div>
+          <h3>Acumula Puntos</h3>
+          <p>Por cada Q100 en tratamientos, acumulas 10 puntos</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon">🎁</div>
+          <h3>Canjea Recompensas</h3>
+          <p>Usa tus puntos para obtener descuentos en tu próxima visita</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon">⭐</div>
+          <h3>Beneficios Exclusivos</h3>
+          <p>Accede a promociones especiales solo para miembros</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-icon">📅</div>
+          <h3>Sin Vencimiento</h3>
+          <p>Tus puntos no expiran mientras sigas activo</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recompensas Disponibles -->
+    <div class="rewards-section">
+      <h2>🏆 Recompensas Disponibles</h2>
+      <div class="rewards-grid">
+        <div class="reward-card">
+          <div class="reward-badge">50 pts</div>
+          <h3>Descuento 10%</h3>
+          <p>En tu próximo tratamiento facial</p>
+          @if ((patient()!.loyalty_points || 0) >= 50) {
+            <button class="btn-redeem">Canjear Ahora</button>
+          } @else {
+            <button class="btn-redeem disabled" disabled>
+              Necesitas {{ 50 - (patient()!.loyalty_points || 0) }} pts más
+            </button>
+          }
+        </div>
+
+        <div class="reward-card">
+          <div class="reward-badge">100 pts</div>
+          <h3>Limpieza Facial Gratis</h3>
+          <p>Sesión completa de limpieza profunda</p>
+          @if ((patient()!.loyalty_points || 0) >= 100) {
+            <button class="btn-redeem">Canjear Ahora</button>
+          } @else {
+            <button class="btn-redeem disabled" disabled>
+              Necesitas {{ 100 - (patient()!.loyalty_points || 0) }} pts más
+            </button>
+          }
+        </div>
+
+        <div class="reward-card">
+          <div class="reward-badge">200 pts</div>
+          <h3>Descuento 20%</h3>
+          <p>En cualquier tratamiento del spa</p>
+          @if ((patient()!.loyalty_points || 0) >= 200) {
+            <button class="btn-redeem">Canjear Ahora</button>
+          } @else {
+            <button class="btn-redeem disabled" disabled>
+              Necesitas {{ 200 - (patient()!.loyalty_points || 0) }} pts más
+            </button>
+          }
+        </div>
+
+        <div class="reward-card featured">
+          <div class="reward-badge gold">500 pts</div>
+          <h3>⭐ Tratamiento Premium</h3>
+          <p>Paquete completo de rejuvenecimiento</p>
+          @if ((patient()!.loyalty_points || 0) >= 500) {
+            <button class="btn-redeem">Canjear Ahora</button>
+          } @else {
+            <button class="btn-redeem disabled" disabled>
+              Necesitas {{ 500 - (patient()!.loyalty_points || 0) }} pts más
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+  } @else {
+    <div class="empty-state">
+      <div class="empty-icon">❌</div>
+      <h2>No se encontró tu perfil</h2>
+      <p>No pudimos cargar tu información. Por favor, contacta al administrador.</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,44 @@
+/**
+ * V Medical Spa - Brand Colors
+ * Manual de Identidad Corporativa
+ */
+
+// Colores Primarios
+$color-gold: #F0D17E;           // Dorado Metálico - Color central de la marca
+$color-black: #000000;          // Negro Profundo - Sofisticación
+$color-anthracite: #2E2E2E;     // Gris Antracita - Elegancia
+$color-white: #FFFFFF;          // Blanco - Limpieza y claridad
+
+// RGB Values
+$color-gold-rgb: rgb(240, 209, 126);
+$color-black-rgb: rgb(0, 0, 0);
+$color-anthracite-rgb: rgb(46, 46, 46);
+$color-white-rgb: rgb(255, 255, 255);
+
+// CMYK Values (para referencia en impresión)
+// Gold: 0, 13, 48, 6
+// Black: 0, 0, 0, 100
+// Anthracite: 0, 0, 0, 82
+// White: 0, 0, 0, 0
+
+// CSS Variables
+:root {
+  --v-color-primary: #{$color-gold};
+  --v-color-bg-dark: #{$color-black};
+  --v-color-bg-medium: #{$color-anthracite};
+  --v-color-text-light: #{$color-white};
+  
+  // RGB for rgba usage
+  --v-color-primary-rgb: 240, 209, 126;
+  --v-color-bg-dark-rgb: 0, 0, 0;
+  --v-color-bg-medium-rgb: 46, 46, 46;
+  --v-color-text-light-rgb: 255, 255, 255;
+}
+
+// Color Map para uso programático
+$brand-colors: (
+  'gold': $color-gold,
+  'black': $color-black,
+  'anthracite': $color-anthracite,
+  'white': $color-white
+);

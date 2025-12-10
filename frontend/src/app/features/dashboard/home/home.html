@@ -1,0 +1,191 @@
+<div class="dashboard-home">
+  @if (isLoading()) {
+    <div class="loading">Cargando estadísticas...</div>
+  } @else {
+    <!-- Header con saludo -->
+    <div class="dashboard-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p>by {{ currentUser()?.name || 'Usuario' }}</p>
+      </div>
+    </div>
+
+    <!-- Tarjetas de Estadísticas -->
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Desde</label>
+        <input type="date" class="form-control" (change)="onDateChange()" [value]="dateFrom()" (input)="dateFrom.set($any($event.target).value)" />
+      </div>
+      <div class="filter-group">
+        <label>Hasta</label>
+        <input type="date" class="form-control" (change)="onDateChange()" [value]="dateTo()" (input)="dateTo.set($any($event.target).value)" />
+      </div>
+      <div class="filter-actions">
+        <button class="btn-clear-filters" (click)="dateFrom.set(''); dateTo.set(''); onDateChange()">Limpiar</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <!-- Ingresos del Mes (solo admin y doctor) -->
+      @if (currentUser()?.role !== 'staff') {
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Ingresos del Mes</span>
+            <button class="stat-icon">💰</button>
+          </div>
+          <div class="stat-value">{{ formatCurrency(stats().monthly_income) }}</div>
+          <div class="stat-change" [ngClass]="getChangeClass(stats().monthly_income_change)">
+            <span>{{ stats().monthly_income_change > 0 ? '+' : '' }}{{ stats().monthly_income_change }}% desde el mes pasado</span>
+          </div>
+        </div>
+      }
+
+      <!-- Nuevos Pacientes -->
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Nuevos Pacientes (Mes)</span>
+          <button class="stat-icon">👥</button>
+        </div>
+        <div class="stat-value">+{{ stats().new_patients_month }}</div>
+        <div class="stat-change" [ngClass]="getChangeClass(stats().new_patients_change)">
+          <span>{{ stats().new_patients_change > 0 ? '+' : '' }}{{ stats().new_patients_change }}% desde el mes pasado</span>
+        </div>
+      </div>
+
+      <!-- Valor Promedio por Cita (solo admin y doctor) -->
+      @if (currentUser()?.role !== 'staff') {
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Valor Promedio por Cita</span>
+            <button class="stat-icon">💳</button>
+          </div>
+          <div class="stat-value">{{ formatCurrency(stats().average_ticket) }}</div>
+          <div class="stat-change" [ngClass]="getChangeClass(stats().average_ticket_change)">
+            <span>{{ stats().average_ticket_change > 0 ? '+' : '' }}{{ stats().average_ticket_change }}% en este mes</span>
+          </div>
+        </div>
+      }
+
+      <!-- Tasa de Recompra -->
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Tasa de Recompra</span>
+          <button class="stat-icon">🔄</button>
+        </div>
+        <div class="stat-value">{{ stats().return_rate }}%</div>
+        <div class="stat-change">
+          <span>Pacientes que regresan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segunda fila de tarjetas pequeñas -->
+    <div class="mini-stats-grid">
+      <!-- Citas de Hoy -->
+      <div class="mini-stat-card">
+        <div class="mini-stat-icon">�</div>
+        <div class="mini-stat-content">
+          <div class="mini-stat-value">{{ stats().today_appointments }}</div>
+          <div class="mini-stat-label">programadas para hoy</div>
+        </div>
+      </div>
+
+      <!-- Inventario Bajo -->
+      <div class="mini-stat-card">
+        <div class="mini-stat-icon">📉</div>
+        <div class="mini-stat-content">
+          <div class="mini-stat-value">{{ stats().low_stock_products }} artículos</div>
+          <div class="mini-stat-label">requieren reordenar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Extendido para Spa Médico -->
+    <div class="extended-kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tasa de Utilización</div>
+        <div class="kpi-value">{{ stats().utilization_rate || 0 }}%</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">No-shows</div>
+        <div class="kpi-value">{{ stats().no_show_rate || 0 }}%</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Cancelaciones</div>
+        <div class="kpi-value">{{ stats().cancellation_rate || 0 }}%</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Productividad por Empleado</div>
+        <div class="kpi-value">{{ formatCurrency(stats().employee_productivity || 0) }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Ventas Retail</div>
+        <div class="kpi-value">{{ formatCurrency(stats().retail_sales || 0) }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Inventario (Turnover)</div>
+        <div class="kpi-value">{{ stats().inventory_turnover || 0 }}x</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Promedio tratamientos/paciente</div>
+        <div class="kpi-value">{{ stats().avg_treatments_per_patient || 0 }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">NPS</div>
+        <div class="kpi-value">{{ stats().nps || 0 }}</div>
+      </div>
+    </div>
+
+    <!-- Sección inferior con gráfico y citas -->
+    <div class="bottom-grid">
+      <!-- Próximas Citas -->
+      <div class="appointments-widget">
+        <div class="widget-header">
+          <h2>Próximas Citas</h2>
+          <p>Un vistazo rápido a la agenda de hoy.</p>
+        </div>
+        @if (stats().upcoming_appointments.length > 0) {
+          <div class="appointments-table">
+            <div class="table-header">
+              <span>Paciente</span>
+              <span>Hora</span>
+              <span>Servicio</span>
+              <span>Acción</span>
+            </div>
+            @for (appointment of stats().upcoming_appointments; track appointment.id) {
+              <div class="table-row">
+                <span class="patient-name">{{ appointment.patient_name }}</span>
+                <span class="appointment-time">{{ appointment.time }}</span>
+                <span class="service-badge">{{ appointment.service }}</span>
+                <button class="btn-view">Ver</button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <p class="empty-message">No hay citas programadas para hoy</p>
+            <p class="empty-hint">Las citas aparecerán aquí cuando sean agendadas</p>
+          </div>
+        }
+      </div>
+
+      <!-- Rendimiento Mensual -->
+      <div class="chart-widget">
+        <div class="widget-header">
+          <h2>Rendimiento Mensual</h2>
+          <p>Tendencias de citas en los últimos 6 meses.</p>
+        </div>
+        <div class="chart-container">
+          <canvas #monthlyChart></canvas>
+        </div>
+      </div>
+    </div>
+  }
+</div>

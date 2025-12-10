@@ -1,0 +1,31 @@
+<ion-app>
+  <ion-menu side="start" menuId="main-menu" contentId="main">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>CRM</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-list>
+        <ion-item routerLink="/dashboard">Inicio</ion-item>
+        <ion-item routerLink="/dashboard/patients">Pacientes</ion-item>
+        <ion-item routerLink="/dashboard/products">Productos</ion-item>
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <div id="main">
+    <ion-header translucent>
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-menu-button menu="main-menu"></ion-menu-button>
+        </ion-buttons>
+        <ion-title>CRM Spa Médico</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <ion-router-outlet></ion-router-outlet>
+    </ion-content>
+  </div>
+</ion-app>

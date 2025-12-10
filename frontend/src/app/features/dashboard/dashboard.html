@@ -1,0 +1,60 @@
+<div class="dashboard-layout">
+  <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <!-- Mobile hamburger (visible on small screens) -->
+      <button class="theme-toggle hamburger" (click)="toggleSidebar()" aria-label="Abrir menú" title="Menú" style="display:none">☰</button>
+
+      <!-- Logo horizontal -->
+      <div class="logo-container">
+        <img [src]="themeService.isDarkMode() ? 'assets/logo-horizontal-gold.svg' : 'assets/logo-horizontal-dark.svg'" alt="V Medical Spa" />
+      </div>
+      
+      <!-- Toggle Dark Mode -->
+      <button (click)="themeService.toggleTheme()" class="theme-toggle" title="Cambiar tema">
+        {{ themeService.isDarkMode() ? '☀️' : '🌙' }}
+      </button>
+      
+      @if (currentUser()) {
+        <div class="user-info">
+          <div class="user-avatar">{{ currentUser()!.name.charAt(0).toUpperCase() }}</div>
+          <div class="user-details">
+            <p class="user-name">{{ currentUser()!.name }}</p>
+            <p class="user-role">{{ currentUser()!.role }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <nav class="sidebar-nav">
+      @for (item of menuItems(); track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{exact: item.route === '/dashboard'}"
+          class="nav-item"
+        >
+          <span class="nav-icon">{{ item.icon }}</span>
+          <span class="nav-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      @if (currentUser()?.role !== 'patient') {
+        <a routerLink="/dashboard/profile" routerLinkActive="active" class="btn-profile">
+          <span>👤</span>
+          <span>Mi Perfil</span>
+        </a>
+      }
+      <button (click)="logout()" class="btn-logout">
+        <span>🚪</span>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,0 +1,268 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
+import { AuthService, User, LoginResponse } from './auth';
+import { environment } from '../../../environments/environment';
+
+describe('AuthService', () => {
+  let service: AuthService;
+  let httpMock: HttpTestingController;
+  let router: jasmine.SpyObj<Router>;
+
+  const mockUser: User = {
+    id: 1,
+    name: 'Test User',
+    email: 'test@example.com',
+    role: 'admin',
+    phone: '1234567890',
+    active: true
+  };
+
+  const mockLoginResponse: LoginResponse = {
+    user: mockUser,
+    token: 'mock-jwt-token-12345'
+  };
+
+  beforeEach(() => {
+    const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        AuthService,
+        { provide: Router, useValue: routerSpy }
+      ]
+    });
+
+    service = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+
+    // Clear localStorage before each test
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('login', () => {
+    it('should authenticate user and store session data', (done) => {
+      const email = 'test@example.com';
+      const password = 'password123';
+
+      service.login(email, password).subscribe(response => {
+        expect(response).toEqual(mockLoginResponse);
+        expect(service.currentUser()).toEqual(mockUser);
+        expect(localStorage.getItem('crm_token')).toBe('mock-jwt-token-12345');
+        expect(localStorage.getItem('crm_user')).toBe(JSON.stringify(mockUser));
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/login`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ email, password });
+      req.flush(mockLoginResponse);
+    });
+
+    it('should handle login errors', (done) => {
+      service.login('wrong@example.com', 'wrongpass').subscribe(
+        () => fail('should have failed'),
+        error => {
+          expect(error.status).toBe(401);
+          done();
+        }
+      );
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/login`);
+      req.flush({ message: 'Invalid credentials' }, { status: 401, statusText: 'Unauthorized' });
+    });
+  });
+
+  describe('registerPatient', () => {
+    it('should register new patient and store session', (done) => {
+      const patientData = {
+        name: 'New Patient',
+        email: 'newpatient@example.com',
+        password: 'password123',
+        phone: '5551234567'
+      };
+
+      service.registerPatient(patientData).subscribe(response => {
+        expect(response).toEqual(mockLoginResponse);
+        expect(service.currentUser()).toBeTruthy();
+        done();
+      });
+
+      const req = httpMock.expectOne(req => req.url.includes('/register'));
+      expect(req.request.method).toBe('POST');
+      req.flush(mockLoginResponse);
+    });
+  });
+
+  describe('logout', () => {
+    it('should clear session and navigate to login', () => {
+      // Set up session first
+      localStorage.setItem('crm_token', 'test-token');
+      localStorage.setItem('crm_user', JSON.stringify(mockUser));
+      service.currentUser.set(mockUser);
+
+      service.logout();
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/logout`);
+      req.flush({});
+
+      expect(localStorage.getItem('crm_token')).toBeNull();
+      expect(localStorage.getItem('crm_user')).toBeNull();
+      expect(service.currentUser()).toBeNull();
+      expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    });
+  });
+
+  describe('isAuthenticated', () => {
+    it('should return true when token exists', () => {
+      localStorage.setItem('crm_token', 'test-token');
+      expect(service.isAuthenticated()).toBe(true);
+    });
+
+    it('should return false when token does not exist', () => {
+      expect(service.isAuthenticated()).toBe(false);
+    });
+  });
+
+  describe('getToken', () => {
+    it('should retrieve token from localStorage', () => {
+      localStorage.setItem('crm_token', 'test-token');
+      expect(service.getToken()).toBe('test-token');
+    });
+
+    it('should return null when no token exists', () => {
+      expect(service.getToken()).toBeNull();
+    });
+  });
+
+  describe('isRole', () => {
+    it('should return true for matching role', () => {
+      service.currentUser.set(mockUser);
+      expect(service.isRole('admin')).toBe(true);
+    });
+
+    it('should return false for non-matching role', () => {
+      service.currentUser.set(mockUser);
+      expect(service.isRole('patient')).toBe(false);
+    });
+
+    it('should return false when no user', () => {
+      expect(service.isRole('admin')).toBe(false);
+    });
+  });
+
+  describe('getProfile', () => {
+    it('should fetch and update current user profile', (done) => {
+      const profileResponse = {
+        success: true,
+        data: { user: mockUser }
+      };
+
+      service.getProfile().subscribe(response => {
+        expect(response.success).toBe(true);
+        expect(service.currentUser()).toEqual(mockUser);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/profile`);
+      expect(req.request.method).toBe('GET');
+      req.flush(profileResponse);
+    });
+  });
+
+  describe('updateProfile', () => {
+    it('should update user profile and refresh current user', (done) => {
+      const updateData = { name: 'Updated Name', phone: '9999999999' };
+      const updatedUser = { ...mockUser, ...updateData };
+      const response = {
+        success: true,
+        data: { user: updatedUser },
+        message: 'Profile updated'
+      };
+
+      service.updateProfile(updateData).subscribe(res => {
+        expect(res.success).toBe(true);
+        expect(service.currentUser()).toEqual(updatedUser);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/profile`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual(updateData);
+      req.flush(response);
+    });
+  });
+
+  describe('changePassword', () => {
+    it('should change user password', (done) => {
+      const passwordData = {
+        current_password: 'oldpass',
+        new_password: 'newpass123',
+        confirm_password: 'newpass123'
+      };
+      const response = { success: true, message: 'Password changed' };
+
+      service.changePassword(passwordData).subscribe(res => {
+        expect(res.success).toBe(true);
+        expect(res.message).toBe('Password changed');
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/profile/change-password`);
+      expect(req.request.method).toBe('POST');
+      req.flush(response);
+    });
+
+    it('should handle password mismatch error', (done) => {
+      const passwordData = {
+        current_password: 'oldpass',
+        new_password: 'newpass123',
+        confirm_password: 'different'
+      };
+
+      service.changePassword(passwordData).subscribe(
+        () => fail('should have failed'),
+        error => {
+          expect(error.status).toBe(400);
+          done();
+        }
+      );
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/profile/change-password`);
+      req.flush({ message: 'Passwords do not match' }, { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('uploadPhoto', () => {
+    it('should upload user photo and update profile', (done) => {
+      const file = new File(['test'], 'photo.jpg', { type: 'image/jpeg' });
+      const response = {
+        success: true,
+        data: { photo_url: '/uploads/photo.jpg', filename: 'photo.jpg' },
+        message: 'Photo uploaded'
+      };
+
+      service.uploadPhoto(file).subscribe(res => {
+        expect(res.success).toBe(true);
+        expect(res.data.photo_url).toBe('/uploads/photo.jpg');
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/profile/upload-photo`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body instanceof FormData).toBe(true);
+      req.flush(response);
+    });
+  });
+});

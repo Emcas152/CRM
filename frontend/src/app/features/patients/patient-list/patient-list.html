@@ -1,0 +1,72 @@
+<div class="patient-list-container">
+  <div class="header">
+    <h1>Gestión de Pacientes</h1>
+    @if (authService.isRole('admin') || authService.isRole('staff')) {
+      <a routerLink="/dashboard/patients/new" class="btn-primary">
+        <span>➕</span>
+        <span>Nuevo Paciente</span>
+      </a>
+    }
+  </div>
+
+  <div class="filters">
+    <input type="text" placeholder="Buscar por nombre, email o teléfono" [(ngModel)]="searchTerm" (ngModelChange)="loadPatients()" />
+    <label>Desde: <input type="date" [(ngModel)]="dateFrom" (ngModelChange)="loadPatients()" /></label>
+    <label>Hasta: <input type="date" [(ngModel)]="dateTo" (ngModelChange)="loadPatients()" /></label>
+    <button class="btn" (click)="loadPatients()">Aplicar</button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading">Cargando pacientes...</div>
+  } @else {
+    @if (patients().length === 0) {
+        <div class="empty-state">
+        <p>No hay pacientes registrados</p>
+        @if (authService.isRole('admin') || authService.isRole('staff')) {
+          <a routerLink="/dashboard/patients/new" class="btn-primary">Registrar primer paciente</a>
+        }
+      </div>
+    } @else {
+      <div class="table-container">
+        <table class="patients-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Teléfono</th>
+              <th>Puntos de Lealtad</th>
+              <th>Fecha de Registro</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (patient of patients(); track patient.id) {
+              <tr>
+                <td>{{ patient.name }}</td>
+                <td>{{ patient.email }}</td>
+                <td>{{ patient.phone || 'N/A' }}</td>
+                <td>
+                  <span class="badge badge-points">{{ patient.loyalty_points }} pts</span>
+                </td>
+                <td>{{ patient.created_at | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <div class="actions">
+                    <a [routerLink]="['/dashboard/patients', patient.id]" class="btn-icon" title="Ver detalle">
+                      👁️
+                    </a>
+                    <a [routerLink]="['/dashboard/patients', patient.id, 'edit']" class="btn-icon" title="Editar">
+                      ✏️
+                    </a>
+                    <button (click)="deletePatient(patient.id)" class="btn-icon btn-danger" title="Eliminar">
+                      🗑️
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

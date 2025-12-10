@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CRM_Spa_Medico</string>
+    <string name="title_activity_main">CRM_Spa_Medico</string>
+    <string name="package_name">com.xpertdev.crm</string>
+    <string name="custom_url_scheme">com.xpertdev.crm</string>
+</resources>

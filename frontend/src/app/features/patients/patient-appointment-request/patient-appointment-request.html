@@ -1,0 +1,173 @@
+<div class="appointment-request-container">
+  @if (isLoading()) {
+    <div class="loading">
+      <p>Cargando...</p>
+    </div>
+  } @else if (patient()) {
+    <div class="request-header">
+      <h1>📅 Solicitar Cita</h1>
+      <p>Selecciona el día, hora y servicio que deseas agendar</p>
+    </div>
+
+    <!-- Mensajes -->
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        ✓ {{ successMessage() }}
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        ⚠ {{ errorMessage() }}
+      </div>
+    }
+
+    <div class="request-form">
+      <!-- Paso 1: Seleccionar Fecha -->
+      <div class="form-section">
+        <h2>1️⃣ Selecciona la Fecha</h2>
+        <div class="date-selector">
+          <label for="date">Fecha de la cita:</label>
+          <input
+            type="date"
+            id="date"
+            [value]="selectedDate()"
+            (change)="onDateChange($event)"
+            [min]="getMinDate()"
+            class="form-control date-input"
+          />
+        </div>
+      </div>
+
+      <!-- Paso 2: Seleccionar Hora -->
+      @if (selectedDate()) {
+        <div class="form-section">
+          <h2>2️⃣ Selecciona la Hora</h2>
+          
+          @if (loadingSlots()) {
+            <div class="loading-slots">
+              <p>Cargando horarios disponibles...</p>
+            </div>
+          } @else if (availableSlots().length > 0) {
+            <div class="time-slots-grid">
+              @for (slot of availableSlots(); track slot.time) {
+                <button
+                  type="button"
+                  class="time-slot"
+                  [class.selected]="selectedTime() === slot.time"
+                  [class.unavailable]="!slot.available"
+                  [disabled]="!slot.available"
+                  (click)="onTimeSelect(slot.time)"
+                >
+                  <span class="time">{{ slot.formatted }}</span>
+                  @if (!slot.available) {
+                    <span class="status">No disponible</span>
+                  }
+                </button>
+              }
+            </div>
+          } @else {
+            <p class="no-slots">No hay horarios disponibles para esta fecha.</p>
+          }
+        </div>
+      }
+
+      <!-- Paso 3: Seleccionar Servicio -->
+      @if (selectedTime()) {
+        <div class="form-section">
+          <h2>3️⃣ Selecciona el Servicio</h2>
+          <div class="service-selector">
+            <label for="service">Tipo de tratamiento:</label>
+            <select
+              id="service"
+              [value]="selectedService()"
+              (change)="onServiceChange($event)"
+              class="form-control"
+            >
+              <option value="">-- Selecciona un servicio --</option>
+              @for (service of services; track service.value) {
+                <option [value]="service.value">{{ service.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      }
+
+      <!-- Paso 4: Notas Adicionales -->
+      @if (selectedService()) {
+        <div class="form-section">
+          <h2>4️⃣ Información Adicional (Opcional)</h2>
+          <div class="notes-section">
+            <label for="notes">Notas o comentarios:</label>
+            <textarea
+              id="notes"
+              [value]="notes()"
+              (input)="onNotesChange($event)"
+              class="form-control"
+              rows="4"
+              placeholder="Describe cualquier inquietud o requerimiento especial..."
+            ></textarea>
+          </div>
+        </div>
+      }
+
+      <!-- Resumen y Botón de Envío -->
+      @if (selectedService()) {
+        <div class="summary-section">
+          <h2>📋 Resumen de tu Solicitud</h2>
+          <div class="summary-card">
+            <div class="summary-item">
+              <span class="label">📅 Fecha:</span>
+              <span class="value">{{ selectedDate() }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">🕐 Hora:</span>
+              <span class="value">{{ getSelectedTimeFormatted() }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">💆 Servicio:</span>
+              <span class="value">{{ selectedService() }}</span>
+            </div>
+            @if (notes()) {
+              <div class="summary-item">
+                <span class="label">📝 Notas:</span>
+                <span class="value">{{ notes() }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="action-buttons">
+            <button
+              type="button"
+              class="btn-submit"
+              [disabled]="!canSubmit()"
+              (click)="submitRequest()"
+            >
+              @if (isSubmitting()) {
+                <span>Enviando solicitud...</span>
+              } @else {
+                <span>✓ Confirmar Solicitud</span>
+              }
+            </button>
+            
+            <button
+              type="button"
+              class="btn-cancel"
+              (click)="resetForm()"
+              [disabled]="isSubmitting()"
+            >
+              ✕ Cancelar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+  } @else {
+    <div class="empty-state">
+      <div class="empty-icon">❌</div>
+      <h2>No se encontró tu perfil</h2>
+      <p>No pudimos cargar tu información. Por favor, contacta al administrador.</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,88 @@
+<div class="pos-container">
+  <div class="products-panel">
+    <h2>Productos y Servicios</h2>
+    <div class="products-grid">
+      @for (product of products(); track product.id) {
+        <div class="product-card" (click)="addToCart(product)">
+          <h3>{{ product.name }}</h3>
+          <p class="price">Q{{ (+product.price).toFixed(2) }}</p>
+          <span class="badge" [class.badge-product]="product.type === 'product'" [class.badge-service]="product.type === 'service'">
+            {{ product.type === 'product' ? 'Producto' : 'Servicio' }}
+          </span>
+          @if (product.type === 'product') {
+            <p class="stock">Stock: {{ product.stock || 0 }}</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="cart-panel">
+    <h2>Carrito de Venta</h2>
+    
+    <div class="form-group">
+      <label>Cliente (Opcional)</label>
+      <select [(ngModel)]="selectedPatientId" class="form-control">
+        <option [ngValue]="null">Sin cliente</option>
+        @for (patient of patients(); track patient.id) {
+          <option [value]="patient.id">{{ patient.name }} - {{ patient.email }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="cart-items">
+      @if (cart().length === 0) {
+        <p class="empty-cart">Carrito vacío. Selecciona productos para agregar.</p>
+      }
+      @for (item of cart(); track item.product_id) {
+        <div class="cart-item">
+          <div class="item-info">
+            <strong>{{ getProductName(item.product_id) }}</strong>
+            <p>Q{{ item.price.toFixed(2) }}</p>
+          </div>
+          <div class="item-actions">
+            <input 
+              type="number" 
+              [value]="item.quantity" 
+              (change)="updateQuantity(item.product_id, +$any($event.target).value)"
+              min="1"
+              class="qty-input"
+            >
+            <button (click)="removeFromCart(item.product_id)" class="btn-remove">✕</button>
+          </div>
+          <div class="item-total">
+            Q{{ (item.price * item.quantity).toFixed(2) }}
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Método de Pago</label>
+      <select [(ngModel)]="paymentMethod" class="form-control">
+        <option value="cash">Efectivo</option>
+        <option value="card">Tarjeta</option>
+        <option value="transfer">Transferencia</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Notas (Opcional)</label>
+      <textarea [(ngModel)]="notes" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="cart-summary">
+      <div class="total">
+        <strong>Total:</strong>
+        <strong class="total-amount">Q{{ calculateTotal().toFixed(2) }}</strong>
+      </div>
+      <button 
+        (click)="processSale()" 
+        class="btn-process"
+        [disabled]="cart().length === 0 || isProcessing()"
+      >
+        {{ isProcessing() ? 'Procesando...' : 'Procesar Venta' }}
+      </button>
+    </div>
+  </div>
+</div>

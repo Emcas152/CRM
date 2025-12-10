@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -l:*)",
+      "Bash(if [ -f .env ])",
+      "Bash(then echo \"Archivo .env existe\")",
+      "Bash(else echo \"ERROR: Archivo .env NO existe\")",
+      "Bash(fi)",
+      "Bash(npm ls:*)",
+      "Bash(if [ -f backend-php-puro/.env ])",
+      "Bash(npm run build:*)",
+      "Bash(npm install:*)",
+      "Bash(npx ng build)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

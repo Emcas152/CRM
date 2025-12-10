@@ -1,0 +1,479 @@
+﻿/* ==================================
+   Glassmorphism Design - CRM Spa Médico
+   ================================== */
+
+/* Ionic base styles (optional) - ensure @ionic/angular is installed when enabling Ionic) */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+
+
+/* Variables CSS - Paleta Clínica Médica */
+:root {
+  /* Colores Médicos */
+  --primary-color: #0EA5E9; /* Azul cielo médico */
+  --primary-hover: #0284C7;
+  --secondary-color: #14B8A6; /* Verde menta */
+  --accent-color: #06B6D4; /* Cyan claro */
+  --accent-primary: #d4a437; /* Dorado V Medical Spa */
+  --danger-color: #EF4444;
+  --success-color: #10B981;
+  --warning-color: #F59E0B;
+
+  /* Backgrounds - Tonos blancos y azules suaves */
+  --bg-primary: #F8FAFC;
+  --bg-secondary: rgba(241, 245, 249, 0.8);
+  --card-bg: rgba(255, 255, 255, 0.75);
+  --card-border: rgba(14, 165, 233, 0.2);
+  --card-shadow: 0 8px 32px 0 rgba(14, 165, 233, 0.12);
+
+  /* Textos */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+
+  /* Inputs */
+  --input-bg: rgba(255, 255, 255, 0.6);
+  --input-border: rgba(14, 165, 233, 0.3);
+  --input-text: #0F172A;
+
+  /* Botones */
+  --btn-primary-bg: rgba(14, 165, 233, 0.85);
+  --btn-secondary-bg: rgba(255, 255, 255, 0.7);
+
+  /* Sidebar */
+  --sidebar-bg: #FFFFFF;
+  --sidebar-text: #0F172A;
+  --sidebar-text-secondary: #64748B;
+  --sidebar-border: #E2E8F0;
+  --sidebar-hover-bg: #F1F5F9;
+  --sidebar-active-bg: #E0F2FE;
+  --sidebar-active-border: #0EA5E9;
+
+  /* Otros */
+  --border-color: rgba(14, 165, 233, 0.15);
+
+  /* Error/Success states */
+  --error-bg: #FEE2E2;
+  --error-border: #EF4444;
+  --error-text: #991B1B;
+  --success-bg: #D1FAE5;
+  --success-border: #10B981;
+  --success-text: #065F46;
+
+  /* Efectos */
+  --blur-amount: 12px;
+}
+
+/* Dark Mode - Tonos médicos nocturnos */
+body.dark-mode {
+  --bg-primary: #0F172A;
+  --bg-secondary: rgba(51, 65, 85, 0.5);
+  --card-bg: rgba(30, 41, 59, 0.7);
+  --card-border: rgba(14, 165, 233, 0.3);
+  --card-shadow: 0 8px 32px 0 rgba(14, 165, 233, 0.15);
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --input-bg: rgba(30, 41, 59, 0.6);
+  --input-border: rgba(14, 165, 233, 0.4);
+  --input-text: #F1F5F9;
+  --btn-primary-bg: rgba(14, 165, 233, 0.9);
+  --border-color: rgba(148, 163, 184, 0.2);
+
+  /* Sidebar Dark Mode */
+  --sidebar-bg: #1a202c;
+  --sidebar-text: #F1F5F9;
+  --sidebar-text-secondary: #94A3B8;
+  --sidebar-border: #2D3748;
+  --sidebar-hover-bg: rgba(51, 65, 85, 0.5);
+  --sidebar-active-bg: rgba(14, 165, 233, 0.15);
+  --sidebar-active-border: #d4a437;
+
+  /* Error/Success states dark */
+  --error-bg: rgba(239, 68, 68, 0.1);
+  --error-border: #EF4444;
+  --error-text: #FCA5A5;
+  --success-bg: rgba(16, 185, 129, 0.1);
+  --success-border: #10B981;
+  --success-text: #6EE7B7;
+
+  --blur-amount: 16px;
+}
+
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Body con Glassmorphism */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-primary);
+  background-image: url('/assets/fondo.png'), var(--bg-primary);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Background overlay con tonos médicos */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(14, 165, 233, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(20, 184, 166, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Cards con Glassmorphism */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(var(--blur-amount));
+  -webkit-backdrop-filter: blur(var(--blur-amount));
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* Brillo superior en cards */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.25);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Inputs con Glassmorphism */
+input,
+select,
+textarea {
+  background: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  border: 1.5px solid var(--input-border) !important;
+  border-radius: 10px !important;
+  padding: 12px 16px !important;
+  font-size: 14px !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  transition: all 0.3s ease !important;
+}
+
+/* Opciones de select en modo oscuro */
+select option {
+  background: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  padding: 8px !important;
+}
+
+/* Dark mode - opciones más visibles */
+body.dark-mode select option {
+  background: #1E293B !important;
+  color: #F1F5F9 !important;
+}
+
+body.dark-mode select option:checked,
+body.dark-mode select option:hover {
+  background: #334155 !important;
+  color: #FFFFFF !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Dark mode - inputs focus más visibles */
+body.dark-mode input:focus,
+body.dark-mode select:focus,
+body.dark-mode textarea:focus {
+  background: rgba(30, 41, 59, 0.9) !important;
+}
+
+/* Botones con Glassmorphism */
+button {
+  font-weight: 500;
+  border-radius: 10px;
+  cursor: pointer;
+  padding: 12px 24px;
+  font-size: 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+button.btn-primary {
+  background: var(--btn-primary-bg);
+  color: white;
+  box-shadow: 0 4px 15px 0 rgba(14, 165, 233, 0.3);
+}
+
+button.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px 0 rgba(14, 165, 233, 0.4);
+}
+
+button.btn-secondary {
+  background: var(--btn-secondary-bg);
+  color: var(--text-primary);
+}
+
+button.btn-secondary:hover:not(:disabled) {
+  background: rgba(14, 165, 233, 0.1);
+  border-color: rgba(14, 165, 233, 0.3);
+  transform: translateY(-2px);
+}
+
+button.btn-danger {
+  background: rgba(239, 68, 68, 0.8);
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Tablas con Glassmorphism */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+thead {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+}
+
+th {
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+tbody tr {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(4px);
+  transition: all 0.2s ease;
+}
+
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.01);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.badge-pending {
+  background: rgba(254, 243, 199, 0.3);
+  color: #92400E;
+}
+
+.badge-confirmed {
+  background: rgba(219, 234, 254, 0.3);
+  color: #1E40AF;
+}
+
+.badge-completed {
+  background: rgba(209, 250, 229, 0.3);
+  color: #065F46;
+}
+
+.badge-cancelled {
+  background: rgba(254, 226, 226, 0.3);
+  color: #991B1B;
+}
+
+/* Scrollbar personalizado - Estilo médico */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(14, 165, 233, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 165, 233, 0.3);
+  border-radius: 10px;
+  backdrop-filter: blur(4px);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 165, 233, 0.5);
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  body {
+    font-size: 13px;
+  }
+  
+  button {
+    padding: 10px 18px;
+  }
+  
+  input, select, textarea {
+    padding: 10px 14px !important;
+  }
+  
+  :root {
+    --blur-amount: 8px;
+  }
+}
+
+/* Utilities and responsive helpers */
+
+/* Make images and media scale within their containers */
+img, video, svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Responsive container to center content */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Tables wrapper for small screens */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Make long content wrap on small screens */
+.text-wrap {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Sidebar mobile: hidden by default, slide-in overlay when body has .sidebar-open */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease-in-out;
+    z-index: 1200;
+    box-shadow: 2px 0 20px rgba(0,0,0,0.3);
+  }
+
+  /* Dark overlay behind sidebar when open */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1100;
+    transition: opacity 0.2s ease;
+    opacity: 0;
+  }
+
+  body.sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  body.sidebar-open .sidebar-backdrop {
+    display: block;
+    opacity: 1;
+  }
+
+  /* Make main content scroll under the overlay */
+  .main-content {
+    position: relative;
+    z-index: 0;
+  }
+}
+
+/* Small devices: reduce table padding and card radii */
+@media (max-width: 480px) {
+  th, td {
+    padding: 10px 8px;
+  }
+
+  .card {
+    border-radius: 12px;
+  }
+}

@@ -1,0 +1,346 @@
+/**
+ * V Medical Spa - Login Component
+ * Diseño premium basado en el brandbook
+ */
+
+@use '../../../../styles/variables' as *;
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-4x;
+  background: linear-gradient(135deg, $color-black 0%, $color-anthracite 100%);
+  position: relative;
+  overflow: hidden;
+
+  // Efecto de brillo dorado sutil
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+      circle,
+      rgba($color-gold, 0.1) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -50%;
+    left: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+      circle,
+      rgba($color-gold, 0.08) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+}
+
+.login-card {
+  background: rgba($color-anthracite, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba($color-gold, 0.2);
+  border-radius: $border-radius-xl;
+  box-shadow:
+    0 20px 60px rgba($color-black, 0.5),
+    0 0 0 1px rgba($color-gold, 0.1) inset,
+    $shadow-gold;
+  padding: $spacing-6x;
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+  z-index: 1;
+
+  // Línea superior dorada
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      $color-gold,
+      transparent
+    );
+    border-radius: $border-radius-xl $border-radius-xl 0 0;
+  }
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: $spacing-6x;
+}
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: $spacing-4x;
+
+  .login-logo {
+    max-width: 350px;
+    max-height: 120px;
+    width: auto;
+    height: auto;
+    filter: drop-shadow(0 4px 12px rgba($color-gold, 0.3));
+  }
+}
+
+.login-header h1 {
+  color: $color-white;
+  font-weight: $font-weight-black;
+  font-size: 2rem;
+  margin-bottom: $spacing-2x;
+  letter-spacing: -0.5px;
+
+  .accent {
+    color: $color-gold;
+  }
+}
+
+.login-header p {
+  color: rgba($color-white, 0.7);
+  font-size: 0.95rem;
+  font-weight: $font-weight-regular;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4x;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2x;
+}
+
+.form-group label {
+  font-weight: $font-weight-semibold;
+  color: $color-white;
+  font-size: 0.875rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.form-control {
+  background-color: $color-anthracite;
+  border: 1px solid rgba($color-white, 0.2);
+  color: $color-white;
+  padding: $spacing-3x;
+  border-radius: $border-radius-sm;
+  font-family: $font-family-primary;
+  font-weight: $font-weight-regular;
+  transition: all $transition-fast;
+  font-size: 1rem;
+
+  &:focus {
+    outline: none;
+    border-color: $color-gold;
+    box-shadow: 0 0 0 3px rgba($color-gold, 0.2);
+  }
+
+  &::placeholder {
+    color: rgba($color-white, 0.4);
+  }
+}
+
+.form-control.invalid {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.error-message {
+  color: #fca5a5;
+  font-size: 0.8125rem;
+  margin-top: -$spacing-1x;
+  font-weight: $font-weight-regular;
+}
+
+.alert {
+  padding: $spacing-3x;
+  border-radius: $border-radius-md;
+  font-size: 0.875rem;
+  font-weight: $font-weight-regular;
+}
+
+.alert-error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  backdrop-filter: blur(8px);
+}
+
+.btn-submit {
+  background-color: $color-gold;
+  color: $color-black;
+  font-weight: $font-weight-semibold;
+  border: none;
+  padding: $spacing-3x $spacing-5x;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  transition: all $transition-normal;
+  font-family: $font-family-primary;
+  font-size: 1rem;
+  margin-top: $spacing-2x;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+
+  &:hover:not(:disabled) {
+    background-color: #f3da9a;
+    box-shadow: $shadow-gold;
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
+
+.login-footer {
+  margin-top: $spacing-5x;
+  padding-top: $spacing-4x;
+  border-top: 1px solid rgba($color-gold, 0.1);
+  text-align: center;
+}
+
+.test-credentials {
+  font-size: 0.75rem;
+  color: rgba($color-white, 0.5);
+  line-height: 1.7;
+  margin: 0 0 $spacing-3x 0;
+  background: rgba($color-black, 0.3);
+  padding: $spacing-3x;
+  border-radius: $border-radius-sm;
+  border: 1px solid rgba($color-gold, 0.1);
+
+  strong {
+    color: $color-gold;
+    display: block;
+    margin-bottom: $spacing-2x;
+    font-size: 0.8125rem;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+.login-footer p {
+  color: rgba($color-white, 0.6);
+  font-size: 0.875rem;
+
+  a {
+    color: $color-gold;
+    text-decoration: none;
+    transition: all $transition-fast;
+    font-weight: $font-weight-semibold;
+
+    &:hover {
+      color: #f4e0a8;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Responsive Design
+@include respond-to('xs') {
+  .login-container {
+    padding: $spacing-2x;
+  }
+
+  .login-card {
+    padding: $spacing-4x;
+    border-radius: $border-radius-lg;
+  }
+
+  .login-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .logo-container .login-logo {
+    max-width: 250px;
+    max-height: 80px;
+  }
+
+  .form-control {
+    padding: $spacing-2x;
+    font-size: 0.95rem;
+  }
+
+  .btn-submit {
+    padding: $spacing-2x $spacing-4x;
+    font-size: 0.9rem;
+  }
+
+  .test-credentials {
+    font-size: 0.7rem;
+    padding: $spacing-2x;
+  }
+}
+
+@include respond-to('sm') {
+  .login-card {
+    padding: $spacing-5x;
+  }
+}
+
+@include respond-to('md') {
+  .login-card {
+    padding: $spacing-6x;
+  }
+
+  .login-header h1 {
+    font-size: 2.25rem;
+  }
+}
+
+// Animaciones
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.form-group {
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+
+  @for $i from 1 through 5 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.1}s;
+    }
+  }
+}

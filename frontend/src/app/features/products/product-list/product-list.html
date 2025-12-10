@@ -1,0 +1,165 @@
+<div class="product-list-container">
+  <div class="header">
+    <h1>Inventario de Productos y Servicios</h1>
+    <a routerLink="/dashboard/products/new" class="btn-primary">
+      ➕ Nuevo Producto/Servicio
+    </a>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label>Tipo:</label>
+      <select 
+        class="form-control"
+        [value]="typeFilter()"
+        (change)="onTypeChange($event)"
+      >
+        <option value="">Todos</option>
+        <option value="product">Productos</option>
+        <option value="service">Servicios</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Estado:</label>
+      <select 
+        class="form-control"
+        [value]="activeFilter()"
+        (change)="onActiveChange($event)"
+      >
+        <option value="">Todos</option>
+        <option value="1">Activos</option>
+        <option value="0">Inactivos</option>
+      </select>
+    </div>
+    <div class="filter-group" style="flex: 2;">
+      <label>Buscar:</label>
+      <input 
+        type="text" 
+        class="form-control"
+        placeholder="Buscar por nombre, SKU o descripción..."
+        [value]="searchFilter()"
+        (input)="onSearchChange($event)"
+      />
+    </div>
+    <button (click)="clearFilters()" class="btn-clear-filters">
+      🔄 Limpiar
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading">Cargando productos...</div>
+  } @else {
+    @if (products().length === 0) {
+      <div class="empty-state">
+        <p>No hay productos o servicios registrados</p>
+        <a routerLink="/dashboard/products/new" class="btn-primary">Registrar primero</a>
+      </div>
+    } @else {
+      <div class="table-container">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Precio</th>
+              <th>Costo</th>
+              <th>Stock</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of products(); track product.id) {
+              <tr>
+                <td>
+                  <div class="product-name">
+                    <strong>{{ product.name }}</strong>
+                    @if (product.description) {
+                      <small>{{ product.description }}</small>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" [class.badge-product]="product.type === 'product'" [class.badge-service]="product.type === 'service'">
+                    {{ product.type === 'product' ? 'Producto' : 'Servicio' }}
+                  </span>
+                </td>
+                <td class="price">Q{{ product.price | number:'1.2-2' }}</td>
+                <td class="cost">Q{{ product.cost || 0 | number:'1.2-2' }}</td>
+                <td>
+                  @if (product.type === 'product') {
+                    <span class="stock" [class.low-stock]="product.stock! <= (product.low_stock_alert || 5)">
+                      {{ product.stock }} uds
+                    </span>
+                  } @else {
+                    <span class="stock-na">N/A</span>
+                  }
+                </td>
+                <td>
+                  <div class="actions">
+                    <a [routerLink]="['/dashboard/products', product.id, 'edit']" class="btn-icon" title="Editar">
+                      ✏️
+                    </a>
+                    @if (product.type === 'product') {
+                      <button (click)="openAdjustModal(product)" class="btn-icon" title="Ajustar stock">
+                        📦
+                      </button>
+                    }
+                      @if (authService.isRole('admin') || authService.isRole('staff')) {
+                        <button (click)="deleteProduct(product.id)" class="btn-icon btn-danger" title="Eliminar">
+                          🗑️
+                        </button>
+                      }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>
+
+<!-- Modal para ajustar stock -->
+@if (showAdjustModal() && selectedProduct()) {
+  <div class="modal-overlay" (click)="closeAdjustModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Ajustar Stock: {{ selectedProduct()!.name }}</h2>
+        <button (click)="closeAdjustModal()" class="close-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <p>Stock actual: <strong>{{ selectedProduct()!.stock }} unidades</strong></p>
+        
+        <div class="form-group">
+          <label>Operación:</label>
+          <select [(ngModel)]="adjustmentOperation" class="form-control">
+            <option value="add">Agregar</option>
+            <option value="subtract">Restar</option>
+            <option value="set">Establecer</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Cantidad:</label>
+          <input type="number" [(ngModel)]="adjustmentQuantity" class="form-control" min="0">
+        </div>
+
+        <p class="result-preview">
+          @if (adjustmentOperation === 'add') {
+            Nuevo stock: {{ selectedProduct()!.stock! + adjustmentQuantity }} unidades
+          } @else if (adjustmentOperation === 'subtract') {
+            Nuevo stock: {{ selectedProduct()!.stock! - adjustmentQuantity }} unidades
+          } @else {
+            Nuevo stock: {{ adjustmentQuantity }} unidades
+          }
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button (click)="closeAdjustModal()" class="btn-secondary">Cancelar</button>
+        <button (click)="adjustStock()" class="btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+}

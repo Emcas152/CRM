@@ -1,0 +1,86 @@
+/**
+ * V Medical Spa - Variables
+ * Sistema de espaciado basado en módulo 9x
+ */
+
+@import 'colors';
+@import 'typography';
+
+// Spacing System (basado en módulo 9x del brandbook)
+$spacing-unit: 9px;
+
+$spacing-1x: $spacing-unit * 1;   // 9px
+$spacing-2x: $spacing-unit * 2;   // 18px
+$spacing-3x: $spacing-unit * 3;   // 27px
+$spacing-4x: $spacing-unit * 4;   // 36px
+$spacing-5x: $spacing-unit * 5;   // 45px
+$spacing-6x: $spacing-unit * 6;   // 54px
+$spacing-9x: $spacing-unit * 9;   // 81px
+
+// Spacing Map
+$spacings: (
+  '1x': $spacing-1x,
+  '2x': $spacing-2x,
+  '3x': $spacing-3x,
+  '4x': $spacing-4x,
+  '5x': $spacing-5x,
+  '6x': $spacing-6x,
+  '9x': $spacing-9x
+);
+
+// CSS Variables
+:root {
+  --v-spacing-unit: #{$spacing-unit};
+  --v-spacing-1x: #{$spacing-1x};
+  --v-spacing-2x: #{$spacing-2x};
+  --v-spacing-3x: #{$spacing-3x};
+  --v-spacing-4x: #{$spacing-4x};
+  --v-spacing-5x: #{$spacing-5x};
+  --v-spacing-6x: #{$spacing-6x};
+  --v-spacing-9x: #{$spacing-9x};
+}
+
+// Border Radius
+$border-radius-sm: 4px;
+$border-radius-md: 8px;
+$border-radius-lg: 16px;
+$border-radius-xl: 24px;
+
+// Transitions
+$transition-fast: 0.15s ease-in-out;
+$transition-normal: 0.3s ease-in-out;
+$transition-slow: 0.5s ease-in-out;
+
+// Shadows (para elementos premium)
+$shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+$shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
+$shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.2);
+$shadow-gold: 0 4px 12px rgba(240, 209, 126, 0.3);
+
+// Breakpoints
+$breakpoint-xs: 0;
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+$breakpoint-xl: 1200px;
+$breakpoint-xxl: 1400px;
+
+$breakpoints: (
+  'xs': $breakpoint-xs,
+  'sm': $breakpoint-sm,
+  'md': $breakpoint-md,
+  'lg': $breakpoint-lg,
+  'xl': $breakpoint-xl,
+  'xxl': $breakpoint-xxl
+);
+
+// Mixin para media queries
+@mixin respond-to($breakpoint) {
+  @if map-has-key($breakpoints, $breakpoint) {
+    @media (min-width: map-get($breakpoints, $breakpoint)) {
+      @content;
+    }
+  } @else {
+    @warn "Breakpoint `#{$breakpoint}` not found in $breakpoints map.";
+  }
+}

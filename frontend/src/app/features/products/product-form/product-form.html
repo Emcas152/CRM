@@ -1,0 +1,65 @@
+<div class="product-form-container">
+  <h1>{{ isEditMode() ? 'Editar Producto/Servicio' : 'Nuevo Producto/Servicio' }}</h1>
+
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="product-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nombre *</label>
+        <input type="text" formControlName="name" class="form-control" placeholder="Nombre del producto">
+      </div>
+
+      <div class="form-group">
+        <label>Tipo *</label>
+        <select formControlName="type" class="form-control">
+          <option value="product">Producto</option>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Imagen</label>
+            <input type="file" accept="image/*" (change)="onImageSelected($event)" />
+            <button type="button" class="btn" (click)="uploadImage()" [disabled]="!selectedImage || isLoading()">Subir imagen</button>
+          </div>
+        </div>
+          <option value="service">Servicio</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Descripción</label>
+      <textarea formControlName="description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Precio *</label>
+        <input type="number" formControlName="price" class="form-control" step="0.01">
+      </div>
+
+      <div class="form-group">
+        <label>Costo</label>
+        <input type="number" formControlName="cost" class="form-control" step="0.01">
+      </div>
+    </div>
+
+    @if (productForm.get('type')?.value === 'product') {
+      <div class="form-row">
+        <div class="form-group">
+          <label>Stock Inicial</label>
+          <input type="number" formControlName="stock" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label>Alerta de Stock Bajo</label>
+          <input type="number" formControlName="low_stock_alert" class="form-control">
+        </div>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button type="button" (click)="cancel()" class="btn-secondary">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="isLoading()">
+        {{ isLoading() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Crear') }}
+      </button>
+    </div>
+  </form>
+</div>

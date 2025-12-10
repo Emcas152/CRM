@@ -1,0 +1,55 @@
+<!-- hero-section.component.html -->
+<!-- Ejemplo de uso del brandbook en template Angular -->
+
+<section class="hero-section">
+  <div class="container-premium">
+    
+    <!-- Logo -->
+    <div class="hero-logo">
+      <img [src]="logoPath" [alt]="brandName" class="logo-image">
+    </div>
+    
+    <!-- Título principal -->
+    <h1 class="hero-title v-section-header">
+      {{ brandName }}
+      <span class="hero-tagline">{{ tagline }}</span>
+    </h1>
+    
+    <!-- Filosofía -->
+    <p class="hero-philosophy text-gold">
+      {{ philosophy }}
+    </p>
+    
+    <!-- Información del doctor -->
+    <div class="hero-doctor">
+      <p class="doctor-name font-semibold">{{ doctorName }}</p>
+      <p class="doctor-experience">{{ experience }}</p>
+    </div>
+    
+    <!-- Botones de acción -->
+    <div class="hero-actions">
+      <button class="btn-v-primary" (click)="onScheduleAppointment()">
+        Agendar Cita
+      </button>
+      <button class="btn-v-secondary" (click)="onLearnMore()">
+        Conocer Más
+      </button>
+    </div>
+    
+    <div class="v-divider"></div>
+    
+    <!-- Valores -->
+    <div class="hero-values">
+      <h2 class="v-section-header">Nuestros Valores</h2>
+      <div class="values-grid">
+        <div class="value-item v-card" *ngFor="let value of values">
+          <div class="value-icon">
+            <span class="accent">✓</span>
+          </div>
+          <p class="value-text">{{ value }}</p>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</section>

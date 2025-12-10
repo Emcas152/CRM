@@ -1,0 +1,45 @@
+<form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+  <h2 *ngIf="!isEditMode()">Crear usuario</h2>
+  <h2 *ngIf="isEditMode()">Editar usuario</h2>
+
+  <div>
+    <label>Nombre</label>
+    <input formControlName="name" type="text" />
+    <div *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched">
+      Nombre requerido (mínimo 3 caracteres)
+    </div>
+  </div>
+
+  <div>
+    <label>Email</label>
+    <input formControlName="email" type="email" />
+    <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched">
+      Email válido requerido
+    </div>
+  </div>
+
+  <div>
+    <label>Rol</label>
+    <select formControlName="role">
+      <option value="admin">Administrador</option>
+      <option value="doctor">Doctor</option>
+      <option value="staff">Staff</option>
+      <option value="patient">Paciente</option>
+    </select>
+  </div>
+
+  <div *ngIf="!isEditMode()">
+    <label>Contraseña</label>
+    <input formControlName="password" type="password" />
+    <div *ngIf="userForm.get('password')?.invalid && userForm.get('password')?.touched">
+      Contraseña requerida (mínimo 6 caracteres)
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage()" class="error">{{ errorMessage() }}</div>
+
+  <button type="submit" [disabled]="userForm.invalid || isLoading()">
+    {{ isEditMode() ? 'Actualizar' : 'Crear' }} usuario
+  </button>
+  <button type="button" (click)="router.navigate(['/dashboard/users'])">Cancelar</button>
+</form>

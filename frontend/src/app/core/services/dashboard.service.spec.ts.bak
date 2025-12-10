@@ -1,0 +1,274 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { DashboardService, DashboardStats } from './dashboard';
+import { environment } from '../../../environments/environment';
+
+describe('DashboardService', () => {
+  let service: DashboardService;
+  let httpMock: HttpTestingController;
+
+  const mockStats: DashboardStats = {
+    monthly_income: 50000,
+    monthly_income_change: 15.5,
+    new_patients_month: 25,
+    new_patients_change: 10.2,
+    average_ticket: 500,
+    average_ticket_change: -5.3,
+    return_rate: 68.5,
+    today_appointments: 8,
+    low_stock_products: 3,
+    upcoming_appointments: [
+      {
+        id: 1,
+        patient_name: 'John Doe',
+        time: '10:00 AM',
+        service: 'Botox Treatment'
+      },
+      {
+        id: 2,
+        patient_name: 'Jane Smith',
+        time: '2:00 PM',
+        service: 'Facial'
+      }
+    ],
+    monthly_performance: [
+      { month: 'Jan', amount: 45000 },
+      { month: 'Feb', amount: 48000 },
+      { month: 'Mar', amount: 50000 }
+    ],
+    // Extended SPA KPIs
+    utilization_rate: 75.5,
+    no_show_rate: 8.2,
+    cancellation_rate: 5.1,
+    employee_productivity: 15000,
+    retail_sales: 12000,
+    inventory_turnover: 4.5,
+    avg_treatments_per_patient: 3.2,
+    nps: 68
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [DashboardService]
+    });
+
+    service = TestBed.inject(DashboardService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('getStats', () => {
+    it('should retrieve dashboard statistics without filters', (done) => {
+      service.getStats().subscribe(response => {
+        expect(response.data).toEqual(mockStats);
+        expect(response.data.monthly_income).toBe(50000);
+        expect(response.data.upcoming_appointments.length).toBe(2);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      expect(req.request.method).toBe('GET');
+      req.flush({ data: mockStats });
+    });
+
+    it('should retrieve statistics with date range filter', (done) => {
+      const params = {
+        date_from: '2024-01-01',
+        date_to: '2024-01-31'
+      };
+
+      service.getStats(params).subscribe(response => {
+        expect(response.data).toBeTruthy();
+        done();
+      });
+
+      const req = httpMock.expectOne(req => 
+        req.url.includes('/dashboard/stats') &&
+        req.url.includes('date_from=2024-01-01') &&
+        req.url.includes('date_to=2024-01-31')
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush({ data: mockStats });
+    });
+
+    it('should retrieve statistics with only start date', (done) => {
+      service.getStats({ date_from: '2024-01-01' }).subscribe(() => {
+        done();
+      });
+
+      const req = httpMock.expectOne(req => 
+        req.url.includes('/dashboard/stats') &&
+        req.url.includes('date_from=2024-01-01')
+      );
+      req.flush({ data: mockStats });
+    });
+
+    it('should retrieve statistics with only end date', (done) => {
+      service.getStats({ date_to: '2024-12-31' }).subscribe(() => {
+        done();
+      });
+
+      const req = httpMock.expectOne(req => 
+        req.url.includes('/dashboard/stats') &&
+        req.url.includes('date_to=2024-12-31')
+      );
+      req.flush({ data: mockStats });
+    });
+
+    it('should handle all KPI fields correctly', (done) => {
+      service.getStats().subscribe(response => {
+        const data = response.data;
+        
+        // Core KPIs
+        expect(data.monthly_income).toBe(50000);
+        expect(data.new_patients_month).toBe(25);
+        expect(data.average_ticket).toBe(500);
+        expect(data.return_rate).toBe(68.5);
+        expect(data.today_appointments).toBe(8);
+        expect(data.low_stock_products).toBe(3);
+        
+        // Extended SPA KPIs
+        expect(data.utilization_rate).toBe(75.5);
+        expect(data.no_show_rate).toBe(8.2);
+        expect(data.cancellation_rate).toBe(5.1);
+        expect(data.employee_productivity).toBe(15000);
+        expect(data.retail_sales).toBe(12000);
+        expect(data.inventory_turnover).toBe(4.5);
+        expect(data.avg_treatments_per_patient).toBe(3.2);
+        expect(data.nps).toBe(68);
+        
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ data: mockStats });
+    });
+
+    it('should handle partial KPI data (missing extended fields)', (done) => {
+      const partialStats: DashboardStats = {
+        monthly_income: 50000,
+        monthly_income_change: 15.5,
+        new_patients_month: 25,
+        new_patients_change: 10.2,
+        average_ticket: 500,
+        average_ticket_change: -5.3,
+        return_rate: 68.5,
+        today_appointments: 8,
+        low_stock_products: 3,
+        upcoming_appointments: [],
+        monthly_performance: []
+      };
+
+      service.getStats().subscribe(response => {
+        expect(response.data.monthly_income).toBe(50000);
+        expect(response.data.utilization_rate).toBeUndefined();
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ data: partialStats });
+    });
+
+    it('should handle empty upcoming appointments', (done) => {
+      const statsWithNoAppointments = {
+        ...mockStats,
+        upcoming_appointments: [],
+        today_appointments: 0
+      };
+
+      service.getStats().subscribe(response => {
+        expect(response.data.upcoming_appointments.length).toBe(0);
+        expect(response.data.today_appointments).toBe(0);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ data: statsWithNoAppointments });
+    });
+
+    it('should handle negative change percentages', (done) => {
+      const statsWithDecline = {
+        ...mockStats,
+        monthly_income_change: -12.5,
+        new_patients_change: -8.3,
+        average_ticket_change: -15.7
+      };
+
+      service.getStats().subscribe(response => {
+        expect(response.data.monthly_income_change).toBeLessThan(0);
+        expect(response.data.new_patients_change).toBeLessThan(0);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ data: statsWithDecline });
+    });
+
+    it('should handle API errors gracefully', (done) => {
+      service.getStats().subscribe(
+        () => fail('should have failed'),
+        error => {
+          expect(error.status).toBe(500);
+          done();
+        }
+      );
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ message: 'Internal server error' }, { status: 500, statusText: 'Internal Server Error' });
+    });
+
+    it('should handle unauthorized access', (done) => {
+      service.getStats().subscribe(
+        () => fail('should have failed'),
+        error => {
+          expect(error.status).toBe(401);
+          done();
+        }
+      );
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    });
+  });
+
+  describe('monthly performance data', () => {
+    it('should include monthly performance chart data', (done) => {
+      service.getStats().subscribe(response => {
+        expect(response.data.monthly_performance).toBeDefined();
+        expect(response.data.monthly_performance.length).toBeGreaterThan(0);
+        expect(response.data.monthly_performance[0].month).toBe('Jan');
+        expect(response.data.monthly_performance[0].amount).toBe(45000);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ data: mockStats });
+    });
+
+    it('should handle yearly performance data', (done) => {
+      const yearlyStats = {
+        ...mockStats,
+        monthly_performance: Array.from({ length: 12 }, (_, i) => ({
+          month: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i],
+          amount: 40000 + (i * 2000)
+        }))
+      };
+
+      service.getStats().subscribe(response => {
+        expect(response.data.monthly_performance.length).toBe(12);
+        done();
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/dashboard/stats`);
+      req.flush({ data: yearlyStats });
+    });
+  });
+});

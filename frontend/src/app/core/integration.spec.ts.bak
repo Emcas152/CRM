@@ -1,0 +1,341 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
+import { AuthService } from './services/auth';
+import { PatientService } from './services/patient';
+import { ProductService } from './services/product';
+import { SaleService } from './services/sale';
+import { AppointmentService } from './services/appointment';
+import { environment } from '../../environments/environment';
+
+describe('Integration Tests - Complete Workflow', () => {
+  let authService: AuthService;
+  let patientService: PatientService;
+  let productService: ProductService;
+  let saleService: SaleService;
+  let appointmentService: AppointmentService;
+  let httpMock: HttpTestingController;
+  let router: jasmine.SpyObj<Router>;
+
+  const mockToken = 'integration-test-token';
+  const mockUser = {
+    id: 1,
+    name: 'Test Admin',
+    email: 'admin@test.com',
+    role: 'admin' as const
+  };
+
+  const mockPatient = {
+    id: 1,
+    name: 'John Doe',
+    email: 'john@example.com',
+    phone: '1234567890',
+    loyalty_points: 100,
+    created_at: '2024-01-01T00:00:00Z'
+  };
+
+  const mockProduct = {
+    id: 1,
+    name: 'Botox Treatment',
+    price: 500,
+    cost: 200,
+    type: 'service' as const,
+    stock: 10,
+    created_at: '2024-01-01T00:00:00Z'
+  };
+
+  beforeEach(() => {
+    const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        AuthService,
+        PatientService,
+        ProductService,
+        SaleService,
+        AppointmentService,
+        { provide: Router, useValue: routerSpy }
+      ]
+    });
+
+    authService = TestBed.inject(AuthService);
+    patientService = TestBed.inject(PatientService);
+    productService = TestBed.inject(ProductService);
+    saleService = TestBed.inject(SaleService);
+    appointmentService = TestBed.inject(AppointmentService);
+    httpMock = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  describe('Complete User Journey: Admin creates patient, product, and sale', () => {
+    it('should complete full workflow from login to sale creation', (done) => {
+      // Step 1: Login
+      authService.login('admin@test.com', 'password').subscribe((loginResponse: any) => {
+        expect(loginResponse.token).toBe(mockToken);
+        expect(authService.isAuthenticated()).toBe(true);
+
+        // Step 2: Create Patient
+        patientService.createPatient({
+          name: 'John Doe',
+          email: 'john@example.com',
+          phone: '1234567890'
+        }).subscribe((patient: any) => {
+          expect(patient.id).toBe(1);
+
+          // Step 3: Create Product
+          productService.createProduct({
+            name: 'Botox Treatment',
+            price: 500,
+            type: 'service'
+          }).subscribe((product: any) => {
+            expect(product.id).toBe(1);
+
+            // Step 4: Create Sale
+            saleService.createSale({
+              patient_id: patient.id,
+              payment_method: 'credit_card',
+              items: [
+                { product_id: product.id, quantity: 1, price: product.price }
+              ]
+            }).subscribe((sale: any) => {
+              expect(sale.total).toBe(500);
+              expect(sale.patient_id).toBe(1);
+              done();
+            });
+
+            const saleReq = httpMock.expectOne(`${environment.apiUrl}/sales`);
+            saleReq.flush({
+              id: 1,
+              user_id: mockUser.id,
+              patient_id: patient.id,
+              total: 500,
+              payment_method: 'credit_card',
+              created_at: new Date().toISOString()
+            });
+          });
+
+          const productReq = httpMock.expectOne(`${environment.apiUrl}/products`);
+          productReq.flush(mockProduct);
+        });
+
+        const patientReq = httpMock.expectOne(`${environment.apiUrl}/patients`);
+        patientReq.flush(mockPatient);
+      });
+
+      const loginReq = httpMock.expectOne(`${environment.apiUrl}/login`);
+      loginReq.flush({ user: mockUser, token: mockToken });
+    });
+  });
+
+  describe('Patient Management Workflow', () => {
+    it('should create patient, upload photos, and add loyalty points', (done) => {
+      // Setup authenticated session
+      localStorage.setItem('crm_token', mockToken);
+      authService.currentUser.set(mockUser);
+
+      // Create patient
+      patientService.createPatient({
+        name: 'Jane Smith',
+        email: 'jane@example.com'
+      }).subscribe((patient: any) => {
+        expect(patient.id).toBeTruthy();
+
+        // Upload before photo
+        const beforePhoto = new File(['photo'], 'before.jpg', { type: 'image/jpeg' });
+        patientService.uploadPhoto(patient.id, beforePhoto, 'before').subscribe(() => {
+          
+          // Add loyalty points
+          patientService.addLoyaltyPoints(patient.id, 50).subscribe((result: any) => {
+            expect(result.data.loyalty_points).toBe(150);
+            done();
+          });
+
+          const loyaltyReq = httpMock.expectOne(`${environment.apiUrl}/patients/${patient.id}/loyalty-add`);
+          loyaltyReq.flush({ success: true, data: { loyalty_points: 150 } });
+        });
+
+        const uploadReq = httpMock.expectOne(`${environment.apiUrl}/patients/${patient.id}/upload-photo`);
+        uploadReq.flush({ success: true, data: { photo_url: '/uploads/before.jpg' } });
+      });
+
+      const createReq = httpMock.expectOne(`${environment.apiUrl}/patients`);
+      createReq.flush({ ...mockPatient, id: 2, name: 'Jane Smith', email: 'jane@example.com' });
+    });
+  });
+
+  describe('Appointment Booking Workflow', () => {
+    it('should book appointment and send reminders', (done) => {
+      localStorage.setItem('crm_token', mockToken);
+      authService.currentUser.set(mockUser);
+
+      const appointmentData = {
+        patient_id: 1,
+        staff_member_id: 2,
+        appointment_date: '2024-12-15',
+        appointment_time: '10:00:00',
+        service: 'Botox Treatment'
+      };
+
+      appointmentService.createAppointment(appointmentData).subscribe((appointment: any) => {
+        expect(appointment.id).toBeTruthy();
+
+        // Send email reminder
+        appointmentService.sendEmailReminder(appointment.id).subscribe((result: any) => {
+          expect(result.success).toBe(true);
+
+          // Send WhatsApp reminder
+          appointmentService.sendWhatsAppReminder(appointment.id).subscribe((whatsappResult: any) => {
+            expect(whatsappResult.success).toBe(true);
+            done();
+          });
+
+          const whatsappReq = httpMock.expectOne(`${environment.apiUrl}/appointments/${appointment.id}/send-whatsapp`);
+          whatsappReq.flush({ success: true, message: 'WhatsApp sent' });
+        });
+
+        const emailReq = httpMock.expectOne(`${environment.apiUrl}/appointments/${appointment.id}/send-email`);
+        emailReq.flush({ success: true, message: 'Email sent' });
+      });
+
+      const createReq = httpMock.expectOne(`${environment.apiUrl}/appointments`);
+      createReq.flush({
+        id: 1,
+        ...appointmentData,
+        status: 'scheduled',
+        created_at: new Date().toISOString()
+      });
+    });
+  });
+
+  describe('Product Stock Management Workflow', () => {
+    it('should adjust stock and create sale with stock deduction', (done) => {
+      localStorage.setItem('crm_token', mockToken);
+
+      // Add stock
+      productService.adjustStock(1, 20, 'add').subscribe((product: any) => {
+        expect(product.stock).toBe(30);
+
+        // Create sale that should reduce stock
+        saleService.createSale({
+          payment_method: 'cash',
+          items: [{ product_id: 1, quantity: 5, price: 500 }]
+        }).subscribe((sale: any) => {
+          expect(sale.id).toBeTruthy();
+          done();
+        });
+
+        const saleReq = httpMock.expectOne(`${environment.apiUrl}/sales`);
+        saleReq.flush({
+          id: 1,
+          user_id: 1,
+          total: 2500,
+          payment_method: 'cash',
+          created_at: new Date().toISOString()
+        });
+      });
+
+      const stockReq = httpMock.expectOne(`${environment.apiUrl}/products/1/adjust-stock`);
+      stockReq.flush({ ...mockProduct, stock: 30 });
+    });
+  });
+
+  describe('Error Recovery Scenarios', () => {
+    it('should handle and recover from 401 errors', (done) => {
+      localStorage.setItem('crm_token', 'expired-token');
+
+      patientService.getPatients().subscribe(
+        () => fail('should have failed'),
+        error => {
+          expect(error.status).toBe(401);
+          // User should be logged out automatically by interceptor
+          done();
+        }
+      );
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/patients`);
+      req.flush({ message: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
+    });
+
+    it('should handle network failures gracefully', (done) => {
+      localStorage.setItem('crm_token', mockToken);
+
+      patientService.getPatient(1).subscribe(
+        () => fail('should have failed'),
+        error => {
+          expect(error).toBeTruthy();
+          done();
+        }
+      );
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/patients/1`);
+      req.error(new ProgressEvent('Network error'));
+    });
+
+    it('should handle validation errors on patient creation', (done) => {
+      localStorage.setItem('crm_token', mockToken);
+
+      patientService.createPatient({ name: '' }).subscribe(
+        () => fail('should have failed'),
+        error => {
+          expect(error.status).toBe(422);
+          expect(error.error.message).toContain('validation');
+          done();
+        }
+      );
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/patients`);
+      req.flush(
+        { message: 'Name is required', errors: { name: ['Name field is required'] } },
+        { status: 422, statusText: 'Unprocessable Entity' }
+      );
+    });
+  });
+
+  describe('Multi-user Role Scenarios', () => {
+    it('should handle admin accessing all features', (done) => {
+      authService.currentUser.set({ ...mockUser, role: 'admin' });
+      expect(authService.isRole('admin')).toBe(true);
+      done();
+    });
+
+    it('should handle patient accessing limited features', (done) => {
+      const patientUser = { ...mockUser, id: 5, role: 'patient' as const };
+      authService.currentUser.set(patientUser);
+      expect(authService.isRole('patient')).toBe(true);
+      expect(authService.isRole('admin')).toBe(false);
+      done();
+    });
+
+    it('should handle doctor role permissions', (done) => {
+      const doctorUser = { ...mockUser, id: 2, role: 'doctor' as const };
+      authService.currentUser.set(doctorUser);
+      expect(authService.isRole('doctor')).toBe(true);
+      done();
+    });
+  });
+
+  describe('Performance and Load Scenarios', () => {
+    it('should handle multiple concurrent requests', () => {
+      localStorage.setItem('crm_token', mockToken);
+
+      // Simulate dashboard loading multiple resources simultaneously
+      patientService.getPatients().subscribe();
+      productService.getProducts().subscribe();
+      saleService.getSales().subscribe();
+      appointmentService.getAppointments().subscribe();
+
+      const requests = httpMock.match(req => true);
+      expect(requests.length).toBe(4);
+
+      requests.forEach(req => req.flush({ data: [] }));
+    });
+  });
+});

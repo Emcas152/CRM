@@ -1,0 +1,226 @@
+/**
+ * V Medical Spa - Temas (Dark & Light)
+ * Sistema de variables CSS para ambos temas
+ */
+
+@use 'variables' as *;
+
+// Dark Mode (V Medical Spa - Por defecto)
+:root, body {
+  // Colores de fondo
+  --bg-primary: #{$color-black};
+  --bg-secondary: #{$color-anthracite};
+  --bg-card: #{$color-anthracite};
+  --bg-hover: rgba(240, 209, 126, 0.1);
+  --sidebar-bg: linear-gradient(135deg, #{$color-black} 0%, #{$color-anthracite} 100%);
+
+  // Colores de texto
+  --text-primary: #{$color-white};
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.5);
+
+  // Colores de acento
+  --accent-primary: #{$color-gold};
+  --accent-hover: #f3da9a;
+
+  // Bordes
+  --border-color: rgba(240, 209, 126, 0.2);
+  --border-muted: rgba(255, 255, 255, 0.1);
+
+  // Sidebar específico (dark mode)
+  --sidebar-text: #{$color-white};
+  --sidebar-text-secondary: rgba(255, 255, 255, 0.9);
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.15);
+  --sidebar-active-border: #{$color-white};
+
+  // Sombras
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.5);
+  --shadow-gold: 0 4px 12px rgba(240, 209, 126, 0.3);
+
+  // Estados
+  --success-bg: rgba(34, 197, 94, 0.1);
+  --success-text: #4ade80;
+  --success-border: rgba(34, 197, 94, 0.3);
+
+  --error-bg: rgba(239, 68, 68, 0.1);
+  --error-text: #fca5a5;
+  --error-border: rgba(239, 68, 68, 0.3);
+
+  --warning-bg: rgba(251, 191, 36, 0.1);
+  --warning-text: #fcd34d;
+  --warning-border: rgba(251, 191, 36, 0.3);
+
+  --info-bg: rgba(59, 130, 246, 0.1);
+  --info-text: #93c5fd;
+  --info-border: rgba(59, 130, 246, 0.3);
+}
+
+// Light Mode
+body.light-mode {
+  // Colores de fondo
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --bg-card: #ffffff;
+  --bg-hover: rgba(240, 209, 126, 0.08);
+  --sidebar-bg: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+
+  // Colores de texto
+  --text-primary: #1a202c;
+  --text-secondary: #4a5568;
+  --text-muted: #718096;
+
+  // Colores de acento (mantener dorado)
+  --accent-primary: #d4a437; // Dorado más oscuro para mejor contraste
+  --accent-hover: #c49430;
+
+  // Bordes
+  --border-color: rgba(212, 164, 55, 0.3);
+  --border-muted: rgba(0, 0, 0, 0.1);
+
+  // Sidebar específico (light mode)
+  --sidebar-text: #1a202c;
+  --sidebar-text-secondary: #4a5568;
+  --sidebar-border: rgba(0, 0, 0, 0.1);
+  --sidebar-hover-bg: rgba(212, 164, 55, 0.08);
+  --sidebar-active-bg: rgba(212, 164, 55, 0.15);
+  --sidebar-active-border: #d4a437;
+
+  // Sombras
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
+  --shadow-gold: 0 4px 12px rgba(212, 164, 55, 0.2);
+
+  // Estados
+  --success-bg: rgba(34, 197, 94, 0.1);
+  --success-text: #16a34a;
+  --success-border: rgba(34, 197, 94, 0.3);
+
+  --error-bg: rgba(239, 68, 68, 0.1);
+  --error-text: #dc2626;
+  --error-border: rgba(239, 68, 68, 0.3);
+
+  --warning-bg: rgba(251, 191, 36, 0.1);
+  --warning-text: #ca8a04;
+  --warning-border: rgba(251, 191, 36, 0.3);
+
+  --info-bg: rgba(59, 130, 246, 0.1);
+  --info-text: #2563eb;
+  --info-border: rgba(59, 130, 246, 0.3);
+}
+
+// Aplicar variables CSS a elementos
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+// Helper classes para temas
+.bg-primary {
+  background-color: var(--bg-primary);
+}
+
+.bg-secondary {
+  background-color: var(--bg-secondary);
+}
+
+.bg-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-muted);
+  box-shadow: var(--shadow-md);
+}
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-accent {
+  color: var(--accent-primary);
+}
+
+.border-default {
+  border-color: var(--border-color);
+}
+
+// Actualizar componentes para usar variables CSS
+.v-card {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  box-shadow: var(--shadow-md);
+
+  &:hover {
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.v-input {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-muted);
+  color: var(--text-primary);
+
+  &:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(240, 209, 126, 0.2);
+  }
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+}
+
+.btn-v-primary {
+  background-color: $color-gold;
+  color: $color-black;
+
+  &:hover:not(:disabled) {
+    background-color: #f3da9a;
+  }
+}
+
+.btn-v-secondary {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+  }
+}
+
+// Estados con variables
+.alert-success {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.alert-error {
+  background-color: var(--error-bg);
+  color: var(--error-text);
+  border-color: var(--error-border);
+}
+
+.alert-warning {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+
+.alert-info {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+  border-color: var(--info-border);
+}

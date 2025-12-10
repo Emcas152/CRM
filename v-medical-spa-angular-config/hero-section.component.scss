@@ -1,0 +1,172 @@
+// hero-section.component.scss
+// Ejemplo de uso de variables del brandbook
+
+@import 'variables';
+
+.hero-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    $color-black 0%,
+    $color-anthracite 100%
+  );
+  padding: $spacing-6x 0;
+  
+  .hero-logo {
+    text-align: center;
+    margin-bottom: $spacing-6x;
+    
+    .logo-image {
+      max-width: 200px;
+      height: auto;
+      filter: drop-shadow(0 4px 8px rgba($color-gold, 0.3));
+    }
+  }
+  
+  .hero-title {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: $font-weight-black;
+    color: $color-white;
+    margin-bottom: $spacing-4x;
+    
+    .hero-tagline {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: $font-weight-regular;
+      color: $color-gold;
+      margin-top: $spacing-2x;
+    }
+    
+    @include respond-to('md') {
+      font-size: 4rem;
+      
+      .hero-tagline {
+        font-size: 2rem;
+      }
+    }
+  }
+  
+  .hero-philosophy {
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: $font-weight-semibold;
+    max-width: 700px;
+    margin: 0 auto $spacing-6x;
+    line-height: 1.8;
+  }
+  
+  .hero-doctor {
+    text-align: center;
+    margin-bottom: $spacing-6x;
+    
+    .doctor-name {
+      font-size: 1.5rem;
+      color: $color-white;
+      margin-bottom: $spacing-1x;
+    }
+    
+    .doctor-experience {
+      color: rgba($color-white, 0.7);
+      font-size: 1rem;
+    }
+  }
+  
+  .hero-actions {
+    display: flex;
+    gap: $spacing-3x;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: $spacing-6x;
+    
+    button {
+      min-width: 200px;
+      font-size: 1.125rem;
+    }
+  }
+  
+  .hero-values {
+    margin-top: $spacing-6x;
+    
+    h2 {
+      text-align: center;
+      margin-bottom: $spacing-6x;
+    }
+    
+    .values-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: $spacing-3x;
+      
+      @include respond-to('md') {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      @include respond-to('lg') {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .value-item {
+        display: flex;
+        align-items: center;
+        gap: $spacing-2x;
+        padding: $spacing-3x;
+        transition: all $transition-normal;
+        
+        &:hover {
+          transform: translateY(-4px);
+          border-color: $color-gold;
+        }
+        
+        .value-icon {
+          flex-shrink: 0;
+          width: 40px;
+          height: 40px;
+          background-color: rgba($color-gold, 0.1);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.5rem;
+        }
+        
+        .value-text {
+          flex: 1;
+          font-weight: $font-weight-regular;
+          color: $color-white;
+          margin: 0;
+        }
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .hero-section {
+    padding: $spacing-4x $spacing-2x;
+    
+    .hero-title {
+      font-size: 2rem;
+      
+      .hero-tagline {
+        font-size: 1.25rem;
+      }
+    }
+    
+    .hero-philosophy {
+      font-size: 1rem;
+    }
+    
+    .hero-actions {
+      flex-direction: column;
+      
+      button {
+        width: 100%;
+      }
+    }
+  }
+}

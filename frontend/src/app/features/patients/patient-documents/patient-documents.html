@@ -1,0 +1,112 @@
+<div class="documents-container">
+  @if (isLoading()) {
+    <div class="loading">
+      <p>Cargando documentos...</p>
+    </div>
+  } @else if (patient()) {
+    <div class="documents-header">
+      <h1>📄 Mis Documentos</h1>
+      <p>Aquí puedes ver y gestionar todos tus documentos médicos</p>
+    </div>
+
+    <!-- Documentos -->
+    @if (patient()!.documents && patient()!.documents!.length > 0) {
+      <div class="documents-grid">
+        @for (doc of patient()!.documents; track doc.id) {
+          <div class="document-card">
+            <div class="document-icon">
+              @if (doc.type === 'consent') {
+                <span class="icon">📋</span>
+              } @else if (doc.type === 'prescription') {
+                <span class="icon">💊</span>
+              } @else if (doc.type === 'medical_history') {
+                <span class="icon">📖</span>
+              } @else {
+                <span class="icon">📄</span>
+              }
+            </div>
+            
+            <div class="document-info">
+              <h3>{{ doc.type === 'consent' ? 'Consentimiento' : 
+                     doc.type === 'prescription' ? 'Receta' : 
+                     doc.type === 'medical_history' ? 'Historia Clínica' : 
+                     'Documento' }}</h3>
+              
+              <p class="document-date">{{ formatDate(doc.created_at) }}</p>
+              
+              @if (doc.signed_at) {
+                <span class="badge badge-signed">✓ Firmado</span>
+              } @else {
+                <span class="badge badge-pending">⏳ Pendiente de firma</span>
+              }
+            </div>
+
+            <div class="document-actions">
+              @if (doc.file_path) {
+                <a 
+                  [href]="'http://localhost:8000/storage/' + doc.file_path" 
+                  target="_blank"
+                  class="btn-view"
+                >
+                  Ver documento
+                </a>
+              }
+              
+              @if (!doc.signed_at) {
+                <button class="btn-sign">
+                  Firmar
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-icon">📄</div>
+        <h2>No tienes documentos</h2>
+        <p>Aún no se han agregado documentos a tu expediente.</p>
+      </div>
+    }
+
+    <!-- Historial de Fotos (opcional, ya que está relacionado) -->
+    <div class="upload-section">
+      <h2>📤 Subir Foto de Tratamiento</h2>
+      <p>Sube una foto antes o después del tratamiento.</p>
+      <div class="upload-controls">
+        <select [(ngModel)]="selectedType">
+          <option value="before">Antes</option>
+          <option value="after">Después</option>
+        </select>
+        <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+        <button class="btn-upload" (click)="uploadPhoto()" [disabled]="uploadInProgress() || !selectedFile">@if (uploadInProgress()) { Subiendo... } @else { Subir }</button>
+      </div>
+    </div>
+
+    @if (patient()!.photos && patient()!.photos!.length > 0) {
+      <div class="photos-section">
+        <h2>📸 Galería de Tratamientos</h2>
+        <div class="photos-grid">
+          @for (photo of patient()!.photos; track photo.id) {
+            <div class="photo-item">
+              <img 
+                [src]="'http://localhost:8000/storage/' + photo.file_path" 
+                [alt]="photo.type"
+              />
+              <div class="photo-overlay">
+                <span class="photo-type">{{ photo.type }}</span>
+                <span class="photo-date">{{ formatDate(photo.created_at) }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="empty-state">
+      <div class="empty-icon">❌</div>
+      <h2>No se encontró tu perfil</h2>
+      <p>No pudimos cargar tu información. Por favor, contacta al administrador.</p>
+    </div>
+  }
+</div>

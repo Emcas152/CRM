@@ -1,0 +1,71 @@
+/**
+ * V Medical Spa - Typography
+ * Tipografía Corporativa: Montserrat
+ */
+
+// Import Google Font
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100;400;600;900&display=swap');
+
+// Font Family
+$font-family-primary: 'Montserrat', sans-serif;
+
+// Font Weights
+$font-weight-thin: 100;
+$font-weight-regular: 400;
+$font-weight-semibold: 600;
+$font-weight-black: 900;
+
+// Font Weight Map
+$font-weights: (
+  'thin': $font-weight-thin,
+  'regular': $font-weight-regular,
+  'semibold': $font-weight-semibold,
+  'black': $font-weight-black
+);
+
+// CSS Variables
+:root {
+  --v-font-family: #{$font-family-primary};
+  --v-font-weight-thin: #{$font-weight-thin};
+  --v-font-weight-regular: #{$font-weight-regular};
+  --v-font-weight-semibold: #{$font-weight-semibold};
+  --v-font-weight-black: #{$font-weight-black};
+}
+
+// Base Typography Styles
+body {
+  font-family: $font-family-primary;
+  font-weight: $font-weight-regular;
+}
+
+// Headings
+h1, h2, h3, h4, h5, h6 {
+  font-family: $font-family-primary;
+  font-weight: $font-weight-black;
+}
+
+// Utility Classes
+.font-thin {
+  font-weight: $font-weight-thin;
+}
+
+.font-regular {
+  font-weight: $font-weight-regular;
+}
+
+.font-semibold {
+  font-weight: $font-weight-semibold;
+}
+
+.font-black {
+  font-weight: $font-weight-black;
+}
+
+// Mixin para aplicar pesos de fuente
+@mixin font-weight($weight) {
+  @if map-has-key($font-weights, $weight) {
+    font-weight: map-get($font-weights, $weight);
+  } @else {
+    @warn "Font weight `#{$weight}` not found in $font-weights map.";
+  }
+}

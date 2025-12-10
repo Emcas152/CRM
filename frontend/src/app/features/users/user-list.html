@@ -1,0 +1,41 @@
+<div class="user-list-container">
+  <div class="header">
+    <h1>Usuarios del Sistema</h1>
+    <button class="btn-primary" (click)="goToCreate()" *ngIf="authService.isRole('admin') || authService.isRole('superadmin')" title="Crear Usuario">
+      ➕
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading">Cargando usuarios...</div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  } @else {
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Rol</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td class="actions">
+              <button class="btn-icon btn-secondary" (click)="goToEdit(user.id)" title="Editar">✏️</button>
+              @if (authService.isRole('superadmin')) {
+                <button class="btn-icon btn-warning" (click)="changePassword(user.id)" title="Cambiar contraseña">🔒</button>
+                <button class="btn-icon btn-danger" (click)="toggleActive(user.id, user.active)" [title]="user.active ? 'Banear usuario' : 'Activar usuario'">{{ user.active ? '🚫' : '✅' }}</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

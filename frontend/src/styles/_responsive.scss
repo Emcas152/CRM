@@ -1,0 +1,284 @@
+/**
+ * V Medical Spa - Responsive Utilities
+ * Sistema de clases responsive basado en el brandbook
+ */
+
+@use 'sass:math';
+@use 'variables' as *;
+
+// Container responsive
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 $spacing-4x;
+
+  @include respond-to('sm') {
+    max-width: 540px;
+  }
+
+  @include respond-to('md') {
+    max-width: 720px;
+  }
+
+  @include respond-to('lg') {
+    max-width: 960px;
+  }
+
+  @include respond-to('xl') {
+    max-width: 1140px;
+  }
+
+  @include respond-to('xxl') {
+    max-width: 1320px;
+  }
+}
+
+.container-fluid {
+  width: 100%;
+  padding: 0 $spacing-4x;
+}
+
+// Grid System Responsive
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 (-$spacing-2x);
+}
+
+.col {
+  flex: 1 0 0%;
+  padding: 0 $spacing-2x;
+}
+
+// Columnas responsive
+@each $breakpoint, $value in $breakpoints {
+  @for $i from 1 through 12 {
+    @if $breakpoint == 'xs' {
+      .col-#{$i} {
+        flex: 0 0 auto;
+        width: math.percentage(math.div($i, 12));
+        padding: 0 $spacing-2x;
+      }
+    } @else {
+      @include respond-to($breakpoint) {
+        .col-#{$breakpoint}-#{$i} {
+          flex: 0 0 auto;
+          width: math.percentage(math.div($i, 12));
+          padding: 0 $spacing-2x;
+        }
+      }
+    }
+  }
+}
+
+// Display utilities responsive
+$displays: none, block, inline, inline-block, flex, inline-flex, grid;
+
+@each $display in $displays {
+  .d-#{$display} {
+    display: $display;
+  }
+
+  @each $breakpoint, $value in $breakpoints {
+    @if $breakpoint != 'xs' {
+      @include respond-to($breakpoint) {
+        .d-#{$breakpoint}-#{$display} {
+          display: $display;
+        }
+      }
+    }
+  }
+}
+
+// Text alignment responsive
+$text-aligns: left, center, right, justify;
+
+@each $align in $text-aligns {
+  .text-#{$align} {
+    text-align: $align;
+  }
+
+  @each $breakpoint, $value in $breakpoints {
+    @if $breakpoint != 'xs' {
+      @include respond-to($breakpoint) {
+        .text-#{$breakpoint}-#{$align} {
+          text-align: $align;
+        }
+      }
+    }
+  }
+}
+
+// Flex utilities
+.flex-row {
+  flex-direction: row;
+}
+
+.flex-column {
+  flex-direction: column;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-nowrap {
+  flex-wrap: nowrap;
+}
+
+.justify-content-start {
+  justify-content: flex-start;
+}
+
+.justify-content-center {
+  justify-content: center;
+}
+
+.justify-content-end {
+  justify-content: flex-end;
+}
+
+.justify-content-between {
+  justify-content: space-between;
+}
+
+.justify-content-around {
+  justify-content: space-around;
+}
+
+.align-items-start {
+  align-items: flex-start;
+}
+
+.align-items-center {
+  align-items: center;
+}
+
+.align-items-end {
+  align-items: flex-end;
+}
+
+// Spacing utilities responsive
+@each $prop, $abbrev in (margin: m, padding: p) {
+  @each $size-name, $size-value in $spacings {
+    // All sides
+    .#{$abbrev}-#{$size-name} {
+      #{$prop}: $size-value;
+    }
+
+    // Vertical
+    .#{$abbrev}y-#{$size-name} {
+      #{$prop}-top: $size-value;
+      #{$prop}-bottom: $size-value;
+    }
+
+    // Horizontal
+    .#{$abbrev}x-#{$size-name} {
+      #{$prop}-left: $size-value;
+      #{$prop}-right: $size-value;
+    }
+
+    // Individual sides
+    .#{$abbrev}t-#{$size-name} {
+      #{$prop}-top: $size-value;
+    }
+
+    .#{$abbrev}b-#{$size-name} {
+      #{$prop}-bottom: $size-value;
+    }
+
+    .#{$abbrev}l-#{$size-name} {
+      #{$prop}-left: $size-value;
+    }
+
+    .#{$abbrev}r-#{$size-name} {
+      #{$prop}-right: $size-value;
+    }
+
+    // Responsive spacing
+    @each $breakpoint, $bp-value in $breakpoints {
+      @if $breakpoint != 'xs' {
+        @include respond-to($breakpoint) {
+          .#{$abbrev}-#{$breakpoint}-#{$size-name} {
+            #{$prop}: $size-value;
+          }
+
+          .#{$abbrev}y-#{$breakpoint}-#{$size-name} {
+            #{$prop}-top: $size-value;
+            #{$prop}-bottom: $size-value;
+          }
+
+          .#{$abbrev}x-#{$breakpoint}-#{$size-name} {
+            #{$prop}-left: $size-value;
+            #{$prop}-right: $size-value;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Width utilities
+.w-100 {
+  width: 100%;
+}
+
+.w-75 {
+  width: 75%;
+}
+
+.w-50 {
+  width: 50%;
+}
+
+.w-25 {
+  width: 25%;
+}
+
+.w-auto {
+  width: auto;
+}
+
+// Height utilities
+.h-100 {
+  height: 100%;
+}
+
+.h-75 {
+  height: 75%;
+}
+
+.h-50 {
+  height: 50%;
+}
+
+.h-25 {
+  height: 25%;
+}
+
+.h-auto {
+  height: auto;
+}
+
+// Visibility utilities responsive
+.visible {
+  visibility: visible;
+}
+
+.invisible {
+  visibility: hidden;
+}
+
+@each $breakpoint, $value in $breakpoints {
+  @if $breakpoint != 'xs' {
+    @include respond-to($breakpoint) {
+      .visible-#{$breakpoint} {
+        visibility: visible;
+      }
+
+      .invisible-#{$breakpoint} {
+        visibility: hidden;
+      }
+    }
+  }
+}

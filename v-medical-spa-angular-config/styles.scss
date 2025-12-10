@@ -1,0 +1,68 @@
+/**
+ * V Medical Spa - Main Styles
+ * Archivo principal de estilos
+ */
+
+// Import Brand Styles
+@import 'variables';
+@import 'theme';
+
+// Reset básico
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: $color-black;
+  color: $color-white;
+  font-family: $font-family-primary;
+  font-weight: $font-weight-regular;
+  line-height: 1.6;
+}
+
+// Aplicar tema global
+.app-root {
+  @extend .v-medical-spa-theme;
+}
+
+// Scroll suave
+html {
+  scroll-behavior: smooth;
+}
+
+// Selección de texto personalizada
+::selection {
+  background-color: $color-gold;
+  color: $color-black;
+}
+
+::-moz-selection {
+  background-color: $color-gold;
+  color: $color-black;
+}
+
+// Scrollbar personalizada (para navegadores webkit)
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: $color-anthracite;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $color-gold;
+  border-radius: 5px;
+  
+  &:hover {
+    background: lighten($color-gold, 10%);
+  }
+}

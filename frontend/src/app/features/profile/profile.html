@@ -1,0 +1,265 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <h1>Mi Perfil</h1>
+    <p class="subtitle">Gestiona tu información personal y configuración de cuenta</p>
+  </div>
+
+  <!-- Mensajes -->
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      <span class="alert-icon">✓</span>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">
+      <span class="alert-icon">⚠</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Cargando perfil...</p>
+    </div>
+  } @else if (user()) {
+    <div class="profile-content">
+      <!-- Sidebar con foto y datos básicos -->
+      <aside class="profile-sidebar">
+        <div class="photo-section">
+          <div class="photo-container">
+            @if (photoPreview()) {
+              <img [src]="photoPreview()" [alt]="user()!.name" class="profile-photo">
+            } @else {
+              <div class="photo-placeholder">
+                {{ getInitials(user()!.name) }}
+              </div>
+            }
+          </div>
+
+          <div class="photo-upload">
+            <input 
+              type="file" 
+              id="photoInput" 
+              accept="image/*" 
+              (change)="onFileSelected($event)"
+              style="display: none;">
+            
+            <label for="photoInput" class="btn btn-secondary btn-sm">
+              📷 Seleccionar Foto
+            </label>
+
+            @if (selectedFile) {
+              <button 
+                class="btn btn-primary btn-sm"
+                (click)="uploadPhoto()"
+                [disabled]="uploading()">
+                @if (uploading()) {
+                  <span class="spinner-sm"></span> Subiendo...
+                } @else {
+                  💾 Guardar Foto
+                }
+              </button>
+            }
+          </div>
+
+          <p class="photo-hint">JPG, PNG o WEBP. Máximo 5MB.</p>
+        </div>
+
+        <div class="user-info">
+          <h2>{{ user()!.name }}</h2>
+          <p class="user-email">{{ user()!.email }}</p>
+          <span class="user-role" [class]="'role-' + user()!.role">
+            {{ getRoleName(user()!.role) }}
+          </span>
+
+          @if (user()!.position) {
+            <p class="user-detail">
+              <strong>Cargo:</strong> {{ user()!.position }}
+            </p>
+          }
+
+          @if (user()!.specialization) {
+            <p class="user-detail">
+              <strong>Especialización:</strong> {{ user()!.specialization }}
+            </p>
+          }
+
+          @if (user()!.phone) {
+            <p class="user-detail">
+              <strong>Teléfono:</strong> {{ user()!.phone }}
+            </p>
+          }
+        </div>
+
+        <!-- Sección de Código QR -->
+        <div class="qr-section">
+          <h3>Código QR de Perfil</h3>
+          <div class="qr-container">
+            <canvas #qrCanvas></canvas>
+          </div>
+          <div class="qr-actions">
+            <button
+              class="btn btn-secondary btn-sm"
+              (click)="downloadQR()">
+              ⬇ Descargar QR
+            </button>
+          </div>
+          <p class="qr-info">Comparte tu perfil escaneando este código</p>
+        </div>
+      </aside>
+
+      <!-- Contenido principal con tabs -->
+      <main class="profile-main">
+        <div class="tabs">
+          <button 
+            class="tab" 
+            [class.active]="activeTab() === 'info'"
+            (click)="setActiveTab('info')">
+            👤 Información Personal
+          </button>
+          <button 
+            class="tab" 
+            [class.active]="activeTab() === 'password'"
+            (click)="setActiveTab('password')">
+            🔒 Cambiar Contraseña
+          </button>
+        </div>
+
+        <!-- Tab: Información Personal -->
+        @if (activeTab() === 'info') {
+          <div class="tab-content">
+            <form (submit)="$event.preventDefault(); updateProfile()">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="name">Nombre Completo *</label>
+                  <input 
+                    type="text" 
+                    id="name" 
+                    [(ngModel)]="profileForm.name"
+                    name="name"
+                    placeholder="Tu nombre completo"
+                    required>
+                </div>
+
+                <div class="form-group">
+                  <label for="email">Email *</label>
+                  <input 
+                    type="email" 
+                    id="email" 
+                    [(ngModel)]="profileForm.email"
+                    name="email"
+                    placeholder="tu@email.com"
+                    required>
+                </div>
+              </div>
+
+              @if (user()!.role === 'doctor' || user()!.role === 'staff') {
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="phone">Teléfono</label>
+                    <input 
+                      type="tel" 
+                      id="phone" 
+                      [(ngModel)]="profileForm.phone"
+                      name="phone"
+                      placeholder="+52 123 456 7890">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="position">Cargo</label>
+                    <input 
+                      type="text" 
+                      id="position" 
+                      [(ngModel)]="profileForm.position"
+                      name="position"
+                      placeholder="Ej: Doctor General, Recepcionista">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="specialization">Especialización</label>
+                  <input 
+                    type="text" 
+                    id="specialization" 
+                    [(ngModel)]="profileForm.specialization"
+                    name="specialization"
+                    placeholder="Ej: Medicina General, Odontología">
+                </div>
+              }
+
+              <div class="form-actions">
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="saving()">
+                  @if (saving()) {
+                    <span class="spinner-sm"></span> Guardando...
+                  } @else {
+                    💾 Guardar Cambios
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        <!-- Tab: Cambiar Contraseña -->
+        @if (activeTab() === 'password') {
+          <div class="tab-content">
+            <form (submit)="$event.preventDefault(); changePassword()">
+              <div class="form-group">
+                <label for="current_password">Contraseña Actual *</label>
+                <input 
+                  type="password" 
+                  id="current_password" 
+                  [(ngModel)]="passwordForm.current_password"
+                  name="current_password"
+                  placeholder="Tu contraseña actual"
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="new_password">Nueva Contraseña *</label>
+                <input 
+                  type="password" 
+                  id="new_password" 
+                  [(ngModel)]="passwordForm.new_password"
+                  name="new_password"
+                  placeholder="Mínimo 6 caracteres"
+                  required>
+                <small>La contraseña debe tener al menos 6 caracteres</small>
+              </div>
+
+              <div class="form-group">
+                <label for="confirm_password">Confirmar Nueva Contraseña *</label>
+                <input 
+                  type="password" 
+                  id="confirm_password" 
+                  [(ngModel)]="passwordForm.confirm_password"
+                  name="confirm_password"
+                  placeholder="Repite la nueva contraseña"
+                  required>
+              </div>
+
+              <div class="form-actions">
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="saving()">
+                  @if (saving()) {
+                    <span class="spinner-sm"></span> Cambiando...
+                  } @else {
+                    🔒 Cambiar Contraseña
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+      </main>
+    </div>
+  }
+</div>

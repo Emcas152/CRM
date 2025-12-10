@@ -1,0 +1,14 @@
+/* Simple spacing for mobile shell */
+#main {
+  height: 100vh;
+}
+
+ion-header {
+  --background: var(--sidebar-bg);
+  color: white;
+}
+
+ion-content {
+  --background: transparent;
+  padding: 1rem;
+}
